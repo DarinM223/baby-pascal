@@ -3,6 +3,7 @@ package com.d_m.select.instr;
 import com.d_m.select.reg.Register;
 import com.d_m.select.reg.RegisterClass;
 import com.d_m.select.reg.RegisterConstraint;
+import com.d_m.select.reg.VirtualRegister;
 import org.junit.jupiter.api.Test;
 
 import java.util.BitSet;
@@ -55,7 +56,7 @@ class MachineBasicBlockTest {
         successor2.getPredecessors().add(block);
 
         final Integer[] counter = {0};
-        Supplier<MachineOperand> fresh = () -> new MachineOperand.Register(new Register.Virtual(counter[0]++, RegisterClass.INT, new RegisterConstraint.Any()));
+        Supplier<MachineOperand> fresh = () -> new MachineOperand.Register(new VirtualRegister(counter[0]++, RegisterClass.INT, new RegisterConstraint.Any()));
         BitSet expected = new BitSet();
 
         expected.set(counter[0]);
@@ -122,7 +123,7 @@ class MachineBasicBlockTest {
     void getPhiDefs() {
         MachineBasicBlock block = new MachineBasicBlock(null);
         final Integer[] counter = {0};
-        Supplier<MachineOperand> fresh = () -> new MachineOperand.Register(new Register.Virtual(counter[0]++, RegisterClass.INT, new RegisterConstraint.Any()));
+        Supplier<MachineOperand> fresh = () -> new MachineOperand.Register(new VirtualRegister(counter[0]++, RegisterClass.INT, new RegisterConstraint.Any()));
         BitSet expected = new BitSet();
 
         MachineOperand v0 = fresh.get();

@@ -4,6 +4,7 @@ import com.d_m.select.FunctionLoweringInfo;
 import com.d_m.select.instr.*;
 import com.d_m.select.reg.Register;
 import com.d_m.select.reg.RegisterConstraint;
+import com.d_m.select.reg.VirtualRegister;
 import com.d_m.util.Pair;
 
 import java.util.*;
@@ -15,7 +16,7 @@ public class BuildIntervals {
 
     private final InstructionNumbering numbering;
     private final MachineInstruction[] virtualRegisterToMachineInstructionMap;
-    private final Register.Virtual[] joinMapping;
+    private final VirtualRegister[] joinMapping;
     private final Map<Integer, Register.Physical> functionParamToPhysicalMap;
     private final Map<IntervalKey, Interval> intervalMap;
 
@@ -23,7 +24,7 @@ public class BuildIntervals {
         this.numbering = numbering;
         this.intervalMap = new HashMap<>();
         this.virtualRegisterToMachineInstructionMap = new MachineInstruction[info.numVirtualRegisters()];
-        this.joinMapping = new Register.Virtual[info.numVirtualRegisters()];
+        this.joinMapping = new VirtualRegister[info.numVirtualRegisters()];
         this.functionParamToPhysicalMap = new HashMap<>();
     }
 
@@ -42,12 +43,12 @@ public class BuildIntervals {
 
     private void initializeVirtualRegisterMap(MachineFunction function) {
         for (MachineOperand operand : function.getParams()) {
-            if (operand instanceof MachineOperand.Register(Register.Virtual(int n, _, RegisterConstraint constraint))) {
+            if (operand instanceof MachineOperand.Register(VirtualRegister reg)) {
                 // If the virtual register was a constrained function argument register,
                 // then set its instruction to be the first instruction in the entry block of the function.
-                virtualRegisterToMachineInstructionMap[n] = function.getBlocks().getFirst().getInstructions().getFirst();
-                if (constraint instanceof RegisterConstraint.UsePhysical(Register.Physical register)) {
-                    functionParamToPhysicalMap.put(n, register);
+                virtualRegisterToMachineInstructionMap[reg.registerNumber] = function.getBlocks().getFirst().getInstructions().getFirst();
+                if (reg.constraint instanceof RegisterConstraint.UsePhysical(Register.Physical register)) {
+                    functionParamToPhysicalMap.put(reg.registerNumber, register);
                 }
             }
         }
@@ -55,8 +56,8 @@ public class BuildIntervals {
             for (MachineInstruction instruction : block.getInstructions()) {
                 for (MachineOperandPair pair : instruction.getOperands()) {
                     if (pair.kind() == MachineOperandKind.DEF &&
-                            pair.operand() instanceof MachineOperand.Register(Register.Virtual(int n, _, _))) {
-                        virtualRegisterToMachineInstructionMap[n] = instruction;
+                            pair.operand() instanceof MachineOperand.Register(VirtualRegister reg)) {
+                        virtualRegisterToMachineInstructionMap[reg.registerNumber] = instruction;
                     }
                 }
             }
@@ -84,11 +85,11 @@ public class BuildIntervals {
                     // live <- live - {phi} union {phi.opd(b)}
                     // Remove the phi's destination, and add the phi's operand
                     // coming from the current block to the successor.
-                    if (def instanceof MachineOperand.Register(Register.Virtual(int n, _, _))) {
-                        live.clear(n);
+                    if (def instanceof MachineOperand.Register(VirtualRegister reg)) {
+                        live.clear(reg.registerNumber);
                     }
-                    if (useAtIndex instanceof MachineOperand.Register(Register.Virtual(int n, _, _))) {
-                        live.set(n);
+                    if (useAtIndex instanceof MachineOperand.Register(VirtualRegister reg)) {
+                        live.set(reg.registerNumber);
                     }
                 }
             }
@@ -107,32 +108,28 @@ public class BuildIntervals {
             for (MachineOperandPair pair : instruction.getOperands()) {
                 switch (pair.kind()) {
                     case USE -> {
-                        if (pair.operand() instanceof MachineOperand.Register(Register.Virtual(int n, _, _)) &&
-                                !live.get(n)) {
-                            live.set(n);
-                            MachineInstruction operandInstruction = virtualRegisterToMachineInstructionMap[n];
-                            addRange(n, operandInstruction, block, numbering.getInstructionNumber(instruction));
+                        if (pair.operand() instanceof MachineOperand.Register(VirtualRegister reg) &&
+                                !live.get(reg.registerNumber)) {
+                            live.set(reg.registerNumber);
+                            MachineInstruction operandInstruction = virtualRegisterToMachineInstructionMap[reg.registerNumber];
+                            addRange(reg.registerNumber, operandInstruction, block, numbering.getInstructionNumber(instruction));
                         }
                     }
                     case DEF -> {
-                        switch (pair.operand()) {
-                            // Intervals should be created for fixed virtual registers and reused virtual registers, even if they are not used.
-                            case MachineOperand.Register(
-                                    Register.Virtual(int n, _, RegisterConstraint.UsePhysical(_))
-                            ) when !live.get(n) ->
-                                    addRange(n, instruction, block, numbering.getInstructionNumber(instruction) + 1);
-                            case MachineOperand.Register(
-                                    Register.Virtual(int n, _, RegisterConstraint.ReuseOperand(_))
-                            ) when !live.get(n) ->
-                                    addRange(n, instruction, block, numbering.getInstructionNumber(instruction) + 1);
-                            case MachineOperand.Register(Register.Virtual(int n, _, _)) -> {
-                                if (!live.get(n)) {
-                                    addRange(n, instruction, block, numbering.getInstructionNumber(instruction) + 1);
-                                } else {
-                                    live.clear(n);
+                        if (pair.operand() instanceof MachineOperand.Register(VirtualRegister reg)) {
+                            switch (reg.constraint) {
+                                // Intervals should be created for fixed virtual registers and reused virtual registers, even if they are not used.
+                                case RegisterConstraint.UsePhysical(_) when !live.get(reg.registerNumber) ->
+                                        addRange(reg.registerNumber, instruction, block, numbering.getInstructionNumber(instruction) + 1);
+                                case RegisterConstraint.ReuseOperand(_) when !live.get(reg.registerNumber) ->
+                                        addRange(reg.registerNumber, instruction, block, numbering.getInstructionNumber(instruction) + 1);
+                                default -> {
+                                    if (!live.get(reg.registerNumber)) {
+                                        addRange(reg.registerNumber, instruction, block, numbering.getInstructionNumber(instruction) + 1);
+                                    } else {
+                                        live.clear(reg.registerNumber);
+                                    }
                                 }
-                            }
-                            default -> {
                             }
                         }
                     }
@@ -170,7 +167,7 @@ public class BuildIntervals {
         // Next join reuse operands since they must be joined.
         for (MachineBasicBlock block : function.getBlocks()) {
             for (MachineInstruction instruction : block.getInstructions()) {
-                for (Pair<Register.Virtual, Register.Virtual> pair : instruction.getReuseOperands()) {
+                for (Pair<VirtualRegister, VirtualRegister> pair : instruction.getReuseOperands()) {
                     join(pair.a(), pair.b(), true);
                 }
             }
@@ -189,10 +186,10 @@ public class BuildIntervals {
     }
 
     private void joinIntervalsInstruction(MachineInstruction instruction, boolean isPhi) {
-        Register.Virtual defRegister = null;
+        VirtualRegister defRegister = null;
         for (MachineOperandPair pair : instruction.getOperands()) {
             if (pair.kind() == MachineOperandKind.DEF &&
-                    pair.operand() instanceof MachineOperand.Register(Register.Virtual virtual)) {
+                    pair.operand() instanceof MachineOperand.Register(VirtualRegister virtual)) {
                 defRegister = virtual;
                 break;
             }
@@ -201,7 +198,7 @@ public class BuildIntervals {
 
         for (MachineOperandPair pair : instruction.getOperands()) {
             if (pair.kind() == MachineOperandKind.USE &&
-                    pair.operand() instanceof MachineOperand.Register(Register.Virtual virtual)) {
+                    pair.operand() instanceof MachineOperand.Register(VirtualRegister virtual)) {
                 join(virtual, defRegister, isPhi);
             }
         }
@@ -210,15 +207,15 @@ public class BuildIntervals {
     /**
      * Get the union-find joined virtual register from a virtual register.
      */
-    public Register.Virtual virtualRegisterRep(Register.Virtual reg) {
-        Register.Virtual rep = reg;
-        while (joinMapping[rep.registerNumber()] != null) {
-            rep = joinMapping[rep.registerNumber()];
+    public VirtualRegister virtualRegisterRep(VirtualRegister reg) {
+        VirtualRegister rep = reg;
+        while (joinMapping[rep.registerNumber] != null) {
+            rep = joinMapping[rep.registerNumber];
         }
         // Cache following links so that subsequent calls can be faster.
-        if (reg.registerNumber() != rep.registerNumber() &&
-                joinMapping[reg.registerNumber()].registerNumber() != rep.registerNumber()) {
-            joinMapping[reg.registerNumber()] = rep;
+        if (reg.registerNumber != rep.registerNumber &&
+                joinMapping[reg.registerNumber].registerNumber != rep.registerNumber) {
+            joinMapping[reg.registerNumber] = rep;
         }
         return rep;
     }
@@ -234,15 +231,15 @@ public class BuildIntervals {
      *                  This is only for things like phis and reuse operand constraints where it is
      *                  guaranteed that the intervals should be joined.
      */
-    public void join(Register.Virtual value1, Register.Virtual value2, boolean forceJoin) {
-        MachineInstruction x = virtualRegisterToMachineInstructionMap[value1.registerNumber()];
-        MachineInstruction y = virtualRegisterToMachineInstructionMap[value2.registerNumber()];
+    public void join(VirtualRegister value1, VirtualRegister value2, boolean forceJoin) {
+        MachineInstruction x = virtualRegisterToMachineInstructionMap[value1.registerNumber];
+        MachineInstruction y = virtualRegisterToMachineInstructionMap[value2.registerNumber];
         Integer xNumber = numbering.getInstructionNumber(x.rep());
         Integer yNumber = numbering.getInstructionNumber(y.rep());
-        Register.Virtual value1Rep = virtualRegisterRep(value1);
-        Register.Virtual value2Rep = virtualRegisterRep(value2);
-        IntervalKey xKey = new IntervalKey(xNumber, value1Rep.registerNumber());
-        IntervalKey yKey = new IntervalKey(yNumber, value2Rep.registerNumber());
+        VirtualRegister value1Rep = virtualRegisterRep(value1);
+        VirtualRegister value2Rep = virtualRegisterRep(value2);
+        IntervalKey xKey = new IntervalKey(xNumber, value1Rep.registerNumber);
+        IntervalKey yKey = new IntervalKey(yNumber, value2Rep.registerNumber);
         Interval xInterval = intervalMap.get(xKey);
         Interval yInterval = intervalMap.get(yKey);
         Set<Range> i = new HashSet<>(xInterval == null ? List.of() : xInterval.getRanges());
@@ -251,55 +248,55 @@ public class BuildIntervals {
             i.addAll(j);
             // Special case where the first value has a constraint but the second value doesn't.
             // We want to preserve the register constraint, since it doesn't overlap.
-            if (value1.constraint() instanceof RegisterConstraint.UsePhysical(_) &&
-                    !(value2.constraint() instanceof RegisterConstraint.UsePhysical(_))) {
+            if (value1.constraint instanceof RegisterConstraint.UsePhysical(_) &&
+                    !(value2.constraint instanceof RegisterConstraint.UsePhysical(_))) {
                 xInterval.getRanges().clear();
                 for (Range range : i) {
                     xInterval.addRange(range);
                 }
-                joinMapping[value2Rep.registerNumber()] = replaceWithoutConstraint(value2.constraint(), value1Rep);
+                joinMapping[value2Rep.registerNumber] = replaceWithoutConstraint(value2.constraint, value1Rep);
                 intervalMap.remove(yKey);
             } else {
                 yInterval.getRanges().clear();
                 for (Range range : i) {
                     yInterval.addRange(range);
                 }
-                joinMapping[value1Rep.registerNumber()] = replaceWithoutConstraint(value1.constraint(), value2Rep);
+                joinMapping[value1Rep.registerNumber] = replaceWithoutConstraint(value1.constraint, value2Rep);
                 intervalMap.remove(xKey);
             }
             x.setJoin(y.rep());
         }
     }
 
-    private Register.Virtual replaceWithoutConstraint(RegisterConstraint constraint, Register.Virtual replace) {
-        return switch (replace) {
-            case Register.Virtual(int num, var registerClass, RegisterConstraint.ReuseOperand(_)) ->
-                    new Register.Virtual(num, registerClass, constraint);
+    private VirtualRegister replaceWithoutConstraint(RegisterConstraint constraint, VirtualRegister replace) {
+        return switch (replace.constraint) {
+            case RegisterConstraint.ReuseOperand(_) ->
+                    new VirtualRegister(replace.registerNumber, replace.registerClass, constraint);
             default -> replace;
         };
     }
 
-    public boolean compatible(Register.Virtual value1, Register.Virtual value2) {
+    public boolean compatible(VirtualRegister value1, VirtualRegister value2) {
         boolean bothAreNotInSpecificRegisters =
-                value1.constraint() instanceof RegisterConstraint.Any() &&
-                        value2.constraint() instanceof RegisterConstraint.Any();
+                value1.constraint instanceof RegisterConstraint.Any() &&
+                        value2.constraint instanceof RegisterConstraint.Any();
         boolean bothAreInSameSpecificRegister =
-                value1.constraint() instanceof RegisterConstraint.UsePhysical(var physical1) &&
-                        value2.constraint() instanceof RegisterConstraint.UsePhysical(var physical2) &&
+                value1.constraint instanceof RegisterConstraint.UsePhysical(var physical1) &&
+                        value2.constraint instanceof RegisterConstraint.UsePhysical(var physical2) &&
                         physical1.equals(physical2);
-        boolean oneIsReuseOperand = value1.constraint() instanceof RegisterConstraint.ReuseOperand(_) ||
-                value2.constraint() instanceof RegisterConstraint.ReuseOperand(_);
-        MachineInstruction x = virtualRegisterToMachineInstructionMap[value1.registerNumber()];
-        MachineInstruction y = virtualRegisterToMachineInstructionMap[value2.registerNumber()];
-        IntervalKey xKey = new IntervalKey(numbering.getInstructionNumber(x), value1.registerNumber());
-        IntervalKey yKey = new IntervalKey(numbering.getInstructionNumber(y), value2.registerNumber());
+        boolean oneIsReuseOperand = value1.constraint instanceof RegisterConstraint.ReuseOperand(_) ||
+                value2.constraint instanceof RegisterConstraint.ReuseOperand(_);
+        MachineInstruction x = virtualRegisterToMachineInstructionMap[value1.registerNumber];
+        MachineInstruction y = virtualRegisterToMachineInstructionMap[value2.registerNumber];
+        IntervalKey xKey = new IntervalKey(numbering.getInstructionNumber(x), value1.registerNumber);
+        IntervalKey yKey = new IntervalKey(numbering.getInstructionNumber(y), value2.registerNumber);
         Interval xInterval = intervalMap.get(xKey);
         Interval yInterval = intervalMap.get(yKey);
         boolean xSpecificRegisterNoOverlap =
-                value1.constraint() instanceof RegisterConstraint.UsePhysical(var physical) &&
+                value1.constraint instanceof RegisterConstraint.UsePhysical(var physical) &&
                         !specificRegisterHasOverlap(physical, yInterval);
         boolean ySpecificRegisterNoOverlap =
-                value2.constraint() instanceof RegisterConstraint.UsePhysical(var physical) &&
+                value2.constraint instanceof RegisterConstraint.UsePhysical(var physical) &&
                         !specificRegisterHasOverlap(physical, xInterval);
         return bothAreNotInSpecificRegisters || bothAreInSameSpecificRegister || oneIsReuseOperand || xSpecificRegisterNoOverlap || ySpecificRegisterNoOverlap;
     }
@@ -321,10 +318,10 @@ public class BuildIntervals {
 
     private Register.Physical getFixedRegisterFromInstruction(int virtualRegister, MachineInstruction instruction) {
         for (MachineOperandPair pair : instruction.getOperands()) {
-            if (pair.operand() instanceof MachineOperand.Register(
-                    Register.Virtual(int n, _, RegisterConstraint.UsePhysical(var reg))
-            ) && n == virtualRegister) {
-                return reg;
+            if (pair.operand() instanceof MachineOperand.Register(VirtualRegister reg)
+                    && reg.registerNumber == virtualRegister
+                    && reg.constraint instanceof RegisterConstraint.UsePhysical(var phys)) {
+                return phys;
             }
         }
         return null;

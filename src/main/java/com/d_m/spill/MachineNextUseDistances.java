@@ -5,6 +5,7 @@ import com.d_m.dom.PostOrder;
 import com.d_m.regalloc.linear.InstructionNumbering;
 import com.d_m.select.instr.*;
 import com.d_m.select.reg.Register;
+import com.d_m.select.reg.VirtualRegister;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.ArrayListMultimap;
@@ -19,9 +20,9 @@ public class MachineNextUseDistances {
     private final InstructionNumbering numbering;
     private final LoopNesting<MachineBasicBlock> nesting;
     private final Map<MachineBasicBlock, Integer> blockLengths;
-    private final Map<MachineBasicBlock, Map<Register.Virtual, Integer>> nextUseDistances;
-    private final Multimap<Register.Virtual, MachineInstruction> uses;
-    private final Map<Register.Virtual, MachineInstruction> defs;
+    private final Map<MachineBasicBlock, Map<VirtualRegister, Integer>> nextUseDistances;
+    private final Multimap<VirtualRegister, MachineInstruction> uses;
+    private final Map<VirtualRegister, MachineInstruction> defs;
 
     public MachineNextUseDistances(InstructionNumbering numbering, LoopNesting<MachineBasicBlock> nesting) {
         this.numbering = numbering;
@@ -65,7 +66,7 @@ public class MachineNextUseDistances {
         for (MachineBasicBlock block : function.getBlocks()) {
             for (MachineInstruction instruction : block.getInstructions()) {
                 for (MachineOperandPair operandPair : instruction.getOperands()) {
-                    if (operandPair.operand() instanceof MachineOperand.Register(Register.Virtual v)) {
+                    if (operandPair.operand() instanceof MachineOperand.Register(VirtualRegister v)) {
                         if (operandPair.kind() == MachineOperandKind.USE) {
                             uses.put(v, instruction);
                         } else {
@@ -95,7 +96,7 @@ public class MachineNextUseDistances {
         int numInstructions = Iterables.size(block.getInstructions());
         int blockLength = blockLengths.get(block);
 
-        Map<Register.Virtual, Integer> blockNextUseDistances = nextUseDistances.get(block);
+        Map<VirtualRegister, Integer> blockNextUseDistances = nextUseDistances.get(block);
         boolean[] changed = {false};
         for (MachineBasicBlock successor : block.getSuccessors()) {
             // Join of two maps is defined by taking the minimum of

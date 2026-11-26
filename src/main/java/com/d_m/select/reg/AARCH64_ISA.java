@@ -238,14 +238,18 @@ public class AARCH64_ISA implements ISA {
     public String pretty(Register register) {
         return switch (register) {
             case Register.Physical physical -> prettyPhysical(physical);
-            case Register.Virtual(int registerNumber, _, RegisterConstraint.UsePhysical(var physical)) ->
-                    registerNumber + prettyPhysical(physical);
-            case Register.Virtual(int registerNumber, _, RegisterConstraint.Any()) -> registerNumber + "any";
-            case Register.Virtual(int registerNumber, _, RegisterConstraint.OnStack()) -> registerNumber + "stack";
-            case Register.Virtual(int registerNumber, _, RegisterConstraint.OnRegister()) -> registerNumber + "reg";
-            case Register.Virtual(int registerNumber, _, RegisterConstraint.ReuseOperand(int operandIndex)) ->
-                    registerNumber + "[reuse=" + operandIndex + "]";
-            case Register.Virtual(_, _, _) -> throw new UnsupportedOperationException("Invalid register constraint");
+            case VirtualRegister reg ->
+                switch (reg.constraint) {
+                    case RegisterConstraint.UsePhysical(var physical) ->
+                            reg.registerNumber + prettyPhysical(physical);
+                    case RegisterConstraint.Any() -> reg.registerNumber + "any";
+                    case RegisterConstraint.OnStack() -> reg.registerNumber + "stack";
+                    case RegisterConstraint.OnRegister() -> reg.registerNumber + "reg";
+                    case RegisterConstraint.ReuseOperand(int operandIndex) ->
+                            reg.registerNumber + "[reuse=" + operandIndex + "]";
+                    default -> throw new UnsupportedOperationException("Invalid register constraint");
+
+                };
         };
     }
 

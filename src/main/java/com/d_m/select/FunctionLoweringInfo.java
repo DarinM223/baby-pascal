@@ -1,10 +1,7 @@
 package com.d_m.select;
 
 import com.d_m.select.instr.MachineOperand;
-import com.d_m.select.reg.ISA;
-import com.d_m.select.reg.Register;
-import com.d_m.select.reg.RegisterClass;
-import com.d_m.select.reg.RegisterConstraint;
+import com.d_m.select.reg.*;
 import com.d_m.ssa.Block;
 import com.d_m.ssa.Instruction;
 import com.d_m.ssa.Value;
@@ -30,7 +27,7 @@ public class FunctionLoweringInfo {
 
     public Register createRegister(RegisterClass registerClass, RegisterConstraint constraint) {
         int fresh = virtualRegisterGen.fresh();
-        return new Register.Virtual(fresh, registerClass, constraint);
+        return new VirtualRegister(fresh, registerClass, constraint);
     }
 
     public int numVirtualRegisters() {

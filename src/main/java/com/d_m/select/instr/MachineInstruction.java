@@ -2,6 +2,7 @@ package com.d_m.select.instr;
 
 import com.d_m.select.reg.Register;
 import com.d_m.select.reg.RegisterConstraint;
+import com.d_m.select.reg.VirtualRegister;
 import com.d_m.ssa.Listable;
 import com.d_m.util.Pair;
 
@@ -59,12 +60,12 @@ public class MachineInstruction implements Listable<MachineInstruction> {
      * Returns the list of virtual register pairs to join and remembers the reused
      * operand indexes so that when writing to assembly the reused operands can be ignored.
      */
-    public List<Pair<Register.Virtual, Register.Virtual>> getReuseOperands() {
-        List<Pair<Register.Virtual, Register.Virtual>> joins = new ArrayList<>();
+    public List<Pair<VirtualRegister, VirtualRegister>> getReuseOperands() {
+        List<Pair<VirtualRegister, VirtualRegister>> joins = new ArrayList<>();
         for (MachineOperandPair pair : operands) {
-            if (pair.operand() instanceof MachineOperand.Register(Register.Virtual snd) &&
-                    snd instanceof Register.Virtual(_, _, RegisterConstraint.ReuseOperand(int operandIndex))) {
-                if (operands.get(operandIndex).operand() instanceof MachineOperand.Register(Register.Virtual fst)) {
+            if (pair.operand() instanceof MachineOperand.Register(VirtualRegister snd) &&
+                    snd.constraint instanceof RegisterConstraint.ReuseOperand(int operandIndex)) {
+                if (operands.get(operandIndex).operand() instanceof MachineOperand.Register(VirtualRegister fst)) {
                     reusedOperands.set(operandIndex);
                     joins.add(new Pair<>(fst, snd));
                 }

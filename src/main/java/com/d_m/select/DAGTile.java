@@ -5,6 +5,7 @@ import com.d_m.select.instr.*;
 import com.d_m.select.reg.Register;
 import com.d_m.select.reg.RegisterClass;
 import com.d_m.select.reg.RegisterConstraint;
+import com.d_m.select.reg.VirtualRegister;
 import com.d_m.ssa.Instruction;
 import com.d_m.ssa.ListWrapper;
 import com.d_m.ssa.Value;
@@ -167,8 +168,8 @@ public class DAGTile implements Tile<Value>, Comparable<DAGTile> {
                 RegisterConstraint normalConstraint = new RegisterConstraint.Any();
                 Register reusedReg = info.createRegister(RegisterClass.INT, reuseConstraint);
                 Register normalReg = switch (reusedReg) {
-                    case Register.Virtual(int num, var registerClass, _) ->
-                            new Register.Virtual(num, registerClass, normalConstraint);
+                    case VirtualRegister reg ->
+                            new VirtualRegister(reg.registerNumber, reg.registerClass, normalConstraint);
                     default -> throw new UnsupportedOperationException("Expected virtual register");
                 };
                 MachineOperand reuseMachineOperand = new MachineOperand.Register(reusedReg);

@@ -1,6 +1,7 @@
 package com.d_m.select.instr;
 
 import com.d_m.select.reg.Register;
+import com.d_m.select.reg.VirtualRegister;
 import com.d_m.ssa.ListWrapper;
 import com.google.common.collect.Iterables;
 
@@ -36,8 +37,8 @@ public class MachineGenKillInfo {
                     case USE -> gen;
                     case DEF -> kill;
                 };
-                if (pair.operand() instanceof MachineOperand.Register(Register.Virtual(int n, _, _))) {
-                    bitset.get(i).set(n);
+                if (pair.operand() instanceof MachineOperand.Register(VirtualRegister reg)) {
+                    bitset.get(i).set(reg.registerNumber);
                 }
             }
             genBlock.andNot(kill.get(i));

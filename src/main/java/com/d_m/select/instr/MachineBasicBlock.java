@@ -5,6 +5,7 @@ import com.d_m.cfg.BlockLivenessInfo;
 import com.d_m.cfg.IBlock;
 import com.d_m.select.reg.ISA;
 import com.d_m.select.reg.Register;
+import com.d_m.select.reg.VirtualRegister;
 import com.d_m.ssa.ListWrapper;
 
 import java.io.IOException;
@@ -162,8 +163,8 @@ public class MachineBasicBlock extends BlockLiveness<MachineBasicBlock> implemen
                 }
                 MachineOperandPair pairAtIndex = instruction.getOperands().get(blockPredecessorIndex);
                 if (pairAtIndex.kind() == MachineOperandKind.USE &&
-                        pairAtIndex.operand() instanceof MachineOperand.Register(Register.Virtual(int n, _, _))) {
-                    uses.set(n);
+                        pairAtIndex.operand() instanceof MachineOperand.Register(VirtualRegister reg)) {
+                    uses.set(reg.registerNumber);
                 }
             }
         }
@@ -179,8 +180,8 @@ public class MachineBasicBlock extends BlockLiveness<MachineBasicBlock> implemen
             }
             for (MachineOperandPair pair : instruction.getOperands()) {
                 if (pair.kind() == MachineOperandKind.DEF &&
-                        pair.operand() instanceof MachineOperand.Register(Register.Virtual(int n, _, _))) {
-                    defs.set(n);
+                        pair.operand() instanceof MachineOperand.Register(VirtualRegister reg)) {
+                    defs.set(reg.registerNumber);
                 }
             }
         }

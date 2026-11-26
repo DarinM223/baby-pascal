@@ -3,6 +3,7 @@ package com.d_m.regalloc.asm;
 import com.d_m.select.FunctionLoweringInfo;
 import com.d_m.select.instr.*;
 import com.d_m.select.reg.Register;
+import com.d_m.select.reg.VirtualRegister;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -84,8 +85,8 @@ public class AARCH64AssemblyWriter extends AssemblyWriter {
             case MachineOperand.Immediate(int immediate) -> writer.write("#" + immediate);
             case MachineOperand.Register(Register.Physical register) ->
                     writer.write(info.isa.physicalToRegisterName(register));
-            case MachineOperand.Register(Register.Virtual register) ->
-                    throw new UnsupportedOperationException("Virtual register " + register.registerNumber() + " should have been eliminated");
+            case MachineOperand.Register(VirtualRegister register) ->
+                    throw new UnsupportedOperationException("Virtual register " + register.registerNumber + " should have been eliminated");
             case MachineOperand.BasicBlock(MachineBasicBlock block) -> writer.write(blockLabel(block));
             case MachineOperand.Function(MachineFunction functionOperand) -> writer.write(functionOperand.getName());
             case MachineOperand.StackSlot(int offset) -> {
