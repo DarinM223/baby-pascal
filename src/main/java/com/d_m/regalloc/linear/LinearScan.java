@@ -12,14 +12,16 @@ public class LinearScan {
     private final Set<Interval> active;
     private final Set<Interval> inactive;
     private final Set<Interval> handled;
-    private final InstructionNumbering numbering;
 
-    public LinearScan(FunctionLoweringInfo info, InstructionNumbering numbering) {
+    public LinearScan(FunctionLoweringInfo info) {
         this.info = info;
-        this.numbering = numbering;
         active = new HashSet<>();
         inactive = new HashSet<>();
         handled = new HashSet<>();
+    }
+
+    public Set<Interval> getHandled() {
+        return handled;
     }
 
     /**
@@ -153,42 +155,6 @@ public class LinearScan {
             }
             current.setReg(r);
             active.add(current);
-        }
-    }
-
-    public void rewriteIntervalsWithRegisters(BuildIntervals info) {
-        for (Interval interval : handled) {
-            rewriteRegister(info, interval, interval.getReg());
-        }
-        for (Interval interval : active) {
-            rewriteRegister(info, interval, interval.getReg());
-        }
-        for (Interval interval : inactive) {
-            rewriteRegister(info, interval, interval.getReg());
-        }
-    }
-
-    // Also sets the machine instruction at the start of the interval.
-    private void rewriteRegister(BuildIntervals info, Interval interval, MachineOperand registerOperand) {
-        for (Range range : interval.getRanges()) {
-            for (int i = range.getStart(); i <= range.getEnd(); i++) {
-                MachineInstruction instruction = numbering.getInstructionFromNumber(i);
-                if (instruction == null) {
-                    continue;
-                }
-                // Replace instruction's operand with the interval's virtual register with the new operand.
-                for (int j = 0; j < instruction.getOperands().size(); j++) {
-                    MachineOperandPair pair = instruction.getOperands().get(j);
-                    if (pair.operand() instanceof MachineOperand.Register(Register.Virtual virtual)) {
-                        Register.Virtual rep = info.virtualRegisterRep(virtual);
-                        if (rep.registerNumber() == interval.getVirtualReg()) {
-                            instruction.getOperands().set(j, new MachineOperandPair(registerOperand, pair.kind()));
-                        } else if (rep.registerNumber() != virtual.registerNumber()) {
-                            instruction.getOperands().set(j, new MachineOperandPair(new MachineOperand.Register(rep), pair.kind()));
-                        }
-                    }
-                }
-            }
         }
     }
 }

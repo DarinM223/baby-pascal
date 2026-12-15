@@ -9,7 +9,7 @@ import com.d_m.util.Pair;
 import java.util.*;
 import java.util.function.Function;
 
-public class BuildIntervals {
+public class BuildIntervals implements RegisterMapping {
     private record IntervalKey(int instructionNumber, int virtualRegister) {
     }
 
@@ -221,6 +221,40 @@ public class BuildIntervals {
             joinMapping[reg.registerNumber()] = rep;
         }
         return rep;
+    }
+
+    /**
+     * Returns the colored operand from the interval, handling coalescing.
+     * Call this after register allocation finishes coloring all the registers.
+     * @param reg the virtual register use/def in the instruction
+     * @return the colored machine operand (could be a physical register or a stack slot)
+     */
+    public MachineOperand lookupVirtualRegister(Register.Virtual reg) {
+        Register.Virtual rep = virtualRegisterRep(reg);
+        MachineInstruction instruction = virtualRegisterToMachineInstructionMap[rep.registerNumber()];
+        int instructionNumber = numbering.getInstructionNumber(instruction);
+        IntervalKey key = new IntervalKey(instructionNumber, rep.registerNumber());
+        Interval interval = intervalMap.get(key);
+        return interval.getReg();
+    }
+
+    /**
+     * Rewrites all virtual register operands in every instruction
+     * to the colored physical registers or stack slots. Call this after
+     * running register allocation.
+     */
+    public void rewriteColoredRegisters(MachineFunction function) {
+        for (MachineBasicBlock block : function.getBlocks()) {
+            for (MachineInstruction instruction : block.getInstructions()) {
+                for (int i = 0; i < instruction.getOperands().size(); i++) {
+                    MachineOperandPair pair = instruction.getOperands().get(i);
+                    if (pair.operand() instanceof MachineOperand.Register(Register.Virtual virtual)) {
+                        MachineOperand rewritten = lookupVirtualRegister(virtual);
+                        instruction.getOperands().set(i, new MachineOperandPair(rewritten, pair.kind()));
+                    }
+                }
+            }
+        }
     }
 
     /**

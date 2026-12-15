@@ -82,9 +82,9 @@ public class X86_64Compiler implements Compiler {
                 free.add(reg);
             }
         }
-        LinearScan scan = new LinearScan(info, numbering);
+        LinearScan scan = new LinearScan(info);
         scan.scan(free, intervals);
-        scan.rewriteIntervalsWithRegisters(buildIntervals);
+        buildIntervals.rewriteColoredRegisters(machineFunction);
         CleanupAssembly.removeRedundantMoves(machineFunction);
         CleanupAssembly.expandMovesBetweenMemoryOperands(machineFunction, temp);
     }
