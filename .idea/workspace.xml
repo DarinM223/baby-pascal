@@ -4,12 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="b4a611aa-440b-4a2d-be05-a0aea4955c6b" name="Changes" comment="Simpler way to replace virtual register operands with the colored physical register or spill slot">
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/d_m/regalloc/linear/RegisterMapping.java" afterDir="false" />
+    <list default="true" id="b4a611aa-440b-4a2d-be05-a0aea4955c6b" name="Changes" comment="Remove join from MachineInstruction">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/d_m/compiler/AARCH64Compiler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/d_m/compiler/AARCH64Compiler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/d_m/compiler/X86_64Compiler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/d_m/compiler/X86_64Compiler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/d_m/regalloc/linear/BuildIntervals.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/d_m/regalloc/linear/BuildIntervals.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/examples/fibonacci-x86_64.s" beforeDir="false" afterPath="$PROJECT_DIR$/examples/fibonacci-x86_64.s" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/com/d_m/regalloc/linear/LinearScan.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/d_m/regalloc/linear/LinearScan.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -31,7 +28,7 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="join" />
+        <entry key="$PROJECT_DIR$" value="remove_rep" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -388,22 +385,6 @@
       <workItem from="1767334282550" duration="213000" />
       <workItem from="1767334514743" duration="90000" />
       <workItem from="1772653522475" duration="5000" />
-    </task>
-    <task id="LOCAL-00220" summary="Cleanup redundant moves">
-      <option name="closed" value="true" />
-      <created>1732472101292</created>
-      <option name="number" value="00220" />
-      <option name="presentableId" value="LOCAL-00220" />
-      <option name="project" value="LOCAL" />
-      <updated>1732472101292</updated>
-    </task>
-    <task id="LOCAL-00221" summary="Attempt debugging why phi intervals are not being joined properly">
-      <option name="closed" value="true" />
-      <created>1732858591237</created>
-      <option name="number" value="00221" />
-      <option name="presentableId" value="LOCAL-00221" />
-      <option name="project" value="LOCAL" />
-      <updated>1732858591238</updated>
     </task>
     <task id="LOCAL-00222" summary="Fix range overlap checking and register rewriting">
       <option name="closed" value="true" />
@@ -781,7 +762,23 @@
       <option name="project" value="LOCAL" />
       <updated>1758122528587</updated>
     </task>
-    <option name="localTasksCounter" value="269" />
+    <task id="LOCAL-00269" summary="Simpler way to replace virtual register operands with the colored physical register or spill slot">
+      <option name="closed" value="true" />
+      <created>1797351928733</created>
+      <option name="number" value="00269" />
+      <option name="presentableId" value="LOCAL-00269" />
+      <option name="project" value="LOCAL" />
+      <updated>1797351928733</updated>
+    </task>
+    <task id="LOCAL-00270" summary="Remove join from MachineInstruction">
+      <option name="closed" value="true" />
+      <created>1797438161067</created>
+      <option name="number" value="00270" />
+      <option name="presentableId" value="LOCAL-00270" />
+      <option name="project" value="LOCAL" />
+      <updated>1797438161069</updated>
+    </task>
+    <option name="localTasksCounter" value="271" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -792,7 +789,6 @@
     <option featureType="com.intellij.fileTypeFactory" implementationName="*.rule" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Add fibonacci example and handle globals when converting SSA" />
     <MESSAGE value="Fix constant propagation to not delete the exit block of a function" />
     <MESSAGE value="Match globals as constants and fix interval building for dead virtual register" />
     <MESSAGE value="Adds script that links generated assembly with utility functions" />
@@ -817,7 +813,8 @@
     <MESSAGE value="Set changed for next use distances" />
     <MESSAGE value="Upgrade to Java 25" />
     <MESSAGE value="Simpler way to replace virtual register operands with the colored physical register or spill slot" />
-    <option name="LAST_COMMIT_MESSAGE" value="Simpler way to replace virtual register operands with the colored physical register or spill slot" />
+    <MESSAGE value="Remove join from MachineInstruction" />
+    <option name="LAST_COMMIT_MESSAGE" value="Remove join from MachineInstruction" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -850,6 +847,11 @@
           </properties>
           <option name="timeStamp" value="177" />
         </breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/com/d_m/compiler/X86_64Compiler.java</url>
+          <line>78</line>
+          <option name="timeStamp" value="184" />
+        </line-breakpoint>
       </breakpoints>
       <default-breakpoints>
         <breakpoint enabled="true" type="java-exception">

@@ -105,9 +105,9 @@ public class LinearScan {
     }
 
     private void assignMemoryLocation(Set<Interval> unhandled, Interval current) {
-        Map<MachineOperand, Integer> weightMap = new HashMap<>(Iterables.size(info.isa.allIntegerRegs()));
+        Map<Register.Physical, Integer> weightMap = new HashMap<>(Iterables.size(info.isa.allIntegerRegs()));
         for (Register.Physical physical : info.isa.allIntegerRegs()) {
-            weightMap.put(new MachineOperand.Register(physical), 0);
+            weightMap.put(physical, 0);
         }
         Set<Interval> combined = new HashSet<>(active);
         combined.addAll(inactive);
@@ -117,28 +117,32 @@ public class LinearScan {
             }
         }
         for (Interval interval : combined) {
-            if (interval.overlaps(current) && interval.getReg() != null) {
+            if (interval.overlaps(current) && interval.getReg() instanceof MachineOperand.Register(Register.Physical physical)) {
                 if (interval.getWeight() == Integer.MAX_VALUE) {
-                    weightMap.put(interval.getReg(), Integer.MAX_VALUE);
+                    weightMap.put(physical, Integer.MAX_VALUE);
                 } else {
-                    weightMap.put(interval.getReg(), weightMap.get(interval.getReg()) + interval.getWeight());
+                    weightMap.put(physical, weightMap.get(physical) + interval.getWeight());
                 }
             }
         }
 
-        MachineOperand r = weightMap.keySet().stream().min(Comparator.comparingInt(weightMap::get)).get();
+        Comparator<Register.Physical> comparator = Comparator
+                .<Register.Physical>comparingInt(weightMap::get)
+                .thenComparing(Comparator.naturalOrder());
+        Register.Physical r = weightMap.keySet().stream().min(comparator).get();
         if (current.getWeight() < weightMap.get(r)) {
             // Assign a memory location to current:
             current.setReg(info.createStackSlot(8));
             handled.add(current);
         } else {
+            MachineOperand rop = new MachineOperand.Register(r);
             // Assign memory locations to the intervals occupied by r.
             // Move all active or inactive intervals to which r was assigned to handled
             // and assign memory locations to them.
             var it = active.iterator();
             while (it.hasNext()) {
                 Interval interval = it.next();
-                if (interval.overlaps(current) && interval.getReg().equals(r)) {
+                if (interval.overlaps(current) && interval.getReg().equals(rop)) {
                     interval.setReg(info.createStackSlot(8));
                     it.remove();
                     handled.add(interval);
@@ -147,13 +151,13 @@ public class LinearScan {
             it = inactive.iterator();
             while (it.hasNext()) {
                 Interval interval = it.next();
-                if (interval.overlaps(current) && interval.getReg().equals(r)) {
+                if (interval.overlaps(current) && interval.getReg().equals(rop)) {
                     interval.setReg(info.createStackSlot(8));
                     it.remove();
                     handled.add(interval);
                 }
             }
-            current.setReg(r);
+            current.setReg(rop);
             active.add(current);
         }
     }
