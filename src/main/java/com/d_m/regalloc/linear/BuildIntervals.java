@@ -226,8 +226,8 @@ public class BuildIntervals implements RegisterMapping {
      * @return the colored machine operand (could be a physical register or a stack slot)
      */
     public MachineOperand lookupVirtualRegister(Register.Virtual reg) {
-        Register.Virtual rep = virtualRegisterRep(reg);
-        Interval interval = intervalMap[rep.registerNumber()];
+        reg = virtualRegisterRep(reg);
+        Interval interval = intervalMap[reg.registerNumber()];
         return interval.getReg();
     }
 
@@ -262,33 +262,37 @@ public class BuildIntervals implements RegisterMapping {
      *                  guaranteed that the intervals should be joined.
      */
     public void join(Register.Virtual value1, Register.Virtual value2, boolean forceJoin) {
-        Register.Virtual value1Rep = virtualRegisterRep(value1);
-        Register.Virtual value2Rep = virtualRegisterRep(value2);
-        int xKey = value1Rep.registerNumber();
-        int yKey = value2Rep.registerNumber();
-        Interval xInterval = intervalMap[xKey];
-        Interval yInterval = intervalMap[yKey];
+        value1 = virtualRegisterRep(value1);
+        value2 = virtualRegisterRep(value2);
+        if (value1.registerNumber() == value2.registerNumber()) {
+            return;
+        }
+        Interval xInterval = intervalMap[value1.registerNumber()];
+        Interval yInterval = intervalMap[value2.registerNumber()];
         Set<Range> i = new HashSet<>(xInterval == null ? List.of() : xInterval.getRanges());
         Set<Range> j = new HashSet<>(yInterval == null ? List.of() : yInterval.getRanges());
-        if (xInterval != null && yInterval != null && (forceJoin || (!xInterval.overlaps(yInterval) && compatible(value1, value2)))) {
+        if (xInterval != null && yInterval != null
+                && (forceJoin || (!xInterval.overlaps(yInterval)
+                && compatible(value1, value2)))) {
             i.addAll(j);
             // Special case where the first value has a constraint but the second value doesn't.
             // We want to preserve the register constraint, since it doesn't overlap.
-            if (value1.constraint() instanceof RegisterConstraint.UsePhysical(_) &&
-                    !(value2.constraint() instanceof RegisterConstraint.UsePhysical(_))) {
+            boolean xPinned = xInterval.isFixed() || value1.constraint() instanceof RegisterConstraint.UsePhysical(_);
+            boolean yPinned = yInterval.isFixed() || value2.constraint() instanceof RegisterConstraint.UsePhysical(_);
+            if (xPinned && !yPinned) {
                 xInterval.getRanges().clear();
                 for (Range range : i) {
                     xInterval.addRange(range);
                 }
-                joinMapping[value2Rep.registerNumber()] = replaceWithoutConstraint(value2.constraint(), value1Rep);
-                intervalMap[yKey] = null;
+                joinMapping[value2.registerNumber()] = replaceWithoutConstraint(value2.constraint(), value1);
+                intervalMap[value2.registerNumber()] = null;
             } else {
                 yInterval.getRanges().clear();
                 for (Range range : i) {
                     yInterval.addRange(range);
                 }
-                joinMapping[value1Rep.registerNumber()] = replaceWithoutConstraint(value1.constraint(), value2Rep);
-                intervalMap[xKey] = null;
+                joinMapping[value1.registerNumber()] = replaceWithoutConstraint(value1.constraint(), value2);
+                intervalMap[value1.registerNumber()] = null;
             }
         }
     }
@@ -302,24 +306,28 @@ public class BuildIntervals implements RegisterMapping {
     }
 
     public boolean compatible(Register.Virtual value1, Register.Virtual value2) {
+        Interval xInterval = intervalMap[value1.registerNumber()];
+        Interval yInterval = intervalMap[value2.registerNumber()];
+
+        Register.Physical physical1 = null, physical2 = null;
+        if (value1.constraint() instanceof RegisterConstraint.UsePhysical(var physical)) {
+            physical1 = physical;
+        }
+        if (value2.constraint() instanceof RegisterConstraint.UsePhysical(var physical)) {
+            physical2 = physical;
+        }
+        // If both are physical, they must be equal to each other. Return early in this case.
+        if (physical1 != null && physical2 != null) {
+            return physical1.equals(physical2);
+        }
         boolean bothAreNotInSpecificRegisters =
                 value1.constraint() instanceof RegisterConstraint.Any() &&
                         value2.constraint() instanceof RegisterConstraint.Any();
-        boolean bothAreInSameSpecificRegister =
-                value1.constraint() instanceof RegisterConstraint.UsePhysical(var physical1) &&
-                        value2.constraint() instanceof RegisterConstraint.UsePhysical(var physical2) &&
-                        physical1.equals(physical2);
         boolean oneIsReuseOperand = value1.constraint() instanceof RegisterConstraint.ReuseOperand(_) ||
                 value2.constraint() instanceof RegisterConstraint.ReuseOperand(_);
-        Interval xInterval = intervalMap[value1.registerNumber()];
-        Interval yInterval = intervalMap[value2.registerNumber()];
-        boolean xSpecificRegisterNoOverlap =
-                value1.constraint() instanceof RegisterConstraint.UsePhysical(var physical) &&
-                        !specificRegisterHasOverlap(physical, yInterval);
-        boolean ySpecificRegisterNoOverlap =
-                value2.constraint() instanceof RegisterConstraint.UsePhysical(var physical) &&
-                        !specificRegisterHasOverlap(physical, xInterval);
-        return bothAreNotInSpecificRegisters || bothAreInSameSpecificRegister || oneIsReuseOperand || xSpecificRegisterNoOverlap || ySpecificRegisterNoOverlap;
+        boolean xSpecificRegisterNoOverlap = physical1 != null && !specificRegisterHasOverlap(physical1, yInterval);
+        boolean ySpecificRegisterNoOverlap = physical2 != null && !specificRegisterHasOverlap(physical2, xInterval);
+        return bothAreNotInSpecificRegisters || oneIsReuseOperand || xSpecificRegisterNoOverlap || ySpecificRegisterNoOverlap;
     }
 
     private boolean specificRegisterHasOverlap(Register.Physical physical, Interval noOverlap) {

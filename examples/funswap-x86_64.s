@@ -24,10 +24,10 @@ bar:
 l3:
   jmp l4
 l4:
-  mov %rdi, %rax
-  add %rsi, %rax
+  add %rsi, %rdi
   jmp l5
 l5:
+  mov %rdi, %rax
   ret
 foo:
   sub $8, %rsp

@@ -4,13 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="b4a611aa-440b-4a2d-be05-a0aea4955c6b" name="Changes" comment="Simpler way to replace virtual register operands with the colored physical register or spill slot">
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/d_m/regalloc/linear/RegisterMapping.java" afterDir="false" />
+    <list default="true" id="b4a611aa-440b-4a2d-be05-a0aea4955c6b" name="Changes" comment="Use representative when joining virtual registers">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/d_m/compiler/AARCH64Compiler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/d_m/compiler/AARCH64Compiler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/d_m/compiler/X86_64Compiler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/d_m/compiler/X86_64Compiler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/examples/funswap-x86_64.s" beforeDir="false" afterPath="$PROJECT_DIR$/examples/funswap-x86_64.s" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/com/d_m/regalloc/linear/BuildIntervals.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/d_m/regalloc/linear/BuildIntervals.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/d_m/regalloc/linear/LinearScan.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/d_m/regalloc/linear/LinearScan.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -35,6 +32,65 @@
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.0741241398595054" />
+      <entry key="MS500" value="2.9628028489320624" />
+      <entry key="S2" value="6.0755489656591095" />
+      <entry key="S5" value="8.568183206704095" />
+      <entry key="S10" value="12.10354892814986" />
+      <entry key="S30" value="19.046906990548255" />
+      <entry key="S60" value="25.127478646991236" />
+      <entry key="M2" value="34.77845951914285" />
+      <entry key="M5" value="49.97156932410838" />
+      <entry key="M10" value="62.15745201047204" />
+      <entry key="M15" value="68.95140268744336" />
+      <entry key="M30" value="78.3988958400669" />
+      <entry key="H1" value="84.55599948884587" />
+      <entry key="H2" value="88.09816843174602" />
+      <entry key="H4" value="90.00149931620003" />
+      <entry key="D1" value="91.66007150367372" />
+      <entry key="W1" value="91.9512679823976" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="2.0106849227900567E-176" />
+      <entry key="S5" value="6.4069466928821424E-71" />
+      <entry key="S10" value="1.0676773835446807E-35" />
+      <entry key="S30" value="3.5863864432466055E-12" />
+      <entry key="S60" value="3.1521233241531365E-6" />
+      <entry key="M2" value="0.003319708236778654" />
+      <entry key="M5" value="0.22999000456041402" />
+      <entry key="M10" value="0.9561226811894059" />
+      <entry key="M15" value="1.53953524863821" />
+      <entry key="M30" value="2.4806847029095325" />
+      <entry key="H1" value="3.149759898099485" />
+      <entry key="H2" value="3.549434258940017" />
+      <entry key="H4" value="3.7679676729304963" />
+      <entry key="D1" value="3.960355646407847" />
+      <entry key="W1" value="3.9943122410695504" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="1.0052919942168876" />
+      <entry key="MS500" value="2.9372017896636824" />
+      <entry key="S2" value="6.063803657359262" />
+      <entry key="S5" value="8.56092898228581" />
+      <entry key="S10" value="12.097445443067036" />
+      <entry key="S30" value="19.034813114970362" />
+      <entry key="S60" value="25.096105224041843" />
+      <entry key="M2" value="34.73385836515077" />
+      <entry key="M5" value="50.15868136294117" />
+      <entry key="M10" value="63.08191300973942" />
+      <entry key="M15" value="70.46594620076026" />
+      <entry key="M30" value="80.86436098116862" />
+      <entry key="H1" value="87.697257888789" />
+      <entry key="H2" value="91.64309496578778" />
+      <entry key="H4" value="93.76714403035572" />
+      <entry key="D1" value="95.62002995062385" />
+      <entry key="W1" value="95.94552322882035" />
+    </decayedShown>
   </component>
   <component name="ProblemsViewState">
     <option name="selectedTabId" value="CurrentFile" />
@@ -101,7 +157,7 @@
     "SHARE_PROJECT_CONFIGURATION_FILES": "true",
     "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary": "JUnit5",
     "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5": "",
-    "git-widget-placeholder": "master",
+    "git-widget-placeholder": "remove__rep",
     "ignore.preview.features.used": "true",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "/home/d/Documents/mirrored/baby-pascal",
