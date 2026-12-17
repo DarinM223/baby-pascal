@@ -308,14 +308,8 @@ public class BuildIntervals implements RegisterMapping {
     public boolean compatible(Register.Virtual value1, Register.Virtual value2) {
         Interval xInterval = intervalMap[value1.registerNumber()];
         Interval yInterval = intervalMap[value2.registerNumber()];
-
-        Register.Physical physical1 = null, physical2 = null;
-        if (value1.constraint() instanceof RegisterConstraint.UsePhysical(var physical)) {
-            physical1 = physical;
-        }
-        if (value2.constraint() instanceof RegisterConstraint.UsePhysical(var physical)) {
-            physical2 = physical;
-        }
+        var physical1 = value1.constraint() instanceof RegisterConstraint.UsePhysical(var physical) ? physical : null;
+        var physical2 = value2.constraint() instanceof RegisterConstraint.UsePhysical(var physical) ? physical : null;
         // If both are physical, they must be equal to each other. Return early in this case.
         if (physical1 != null && physical2 != null) {
             return physical1.equals(physical2);
