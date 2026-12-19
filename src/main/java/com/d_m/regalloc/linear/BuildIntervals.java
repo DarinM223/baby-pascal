@@ -10,27 +10,22 @@ import java.util.*;
 import java.util.function.Function;
 
 public class BuildIntervals implements RegisterMapping {
-    private record IntervalKey(int instructionNumber, int virtualRegister) {
-    }
-
     private final InstructionNumbering numbering;
     private final MachineInstruction[] virtualRegisterToMachineInstructionMap;
     private final Register.Virtual[] joinMapping;
     private final Map<Integer, Register.Physical> functionParamToPhysicalMap;
-    private final Map<IntervalKey, Interval> intervalMap;
+    private final Interval[] intervalMap;
 
     public BuildIntervals(FunctionLoweringInfo info, InstructionNumbering numbering) {
         this.numbering = numbering;
-        this.intervalMap = new HashMap<>();
+        this.intervalMap = new Interval[info.numVirtualRegisters()];
         this.virtualRegisterToMachineInstructionMap = new MachineInstruction[info.numVirtualRegisters()];
         this.joinMapping = new Register.Virtual[info.numVirtualRegisters()];
         this.functionParamToPhysicalMap = new HashMap<>();
     }
 
     public List<Interval> getIntervals() {
-        List<Interval> finalIntervals = new ArrayList<>(intervalMap.values());
-        finalIntervals.sort(null);
-        return finalIntervals;
+        return Arrays.stream(intervalMap).filter(Objects::nonNull).sorted().toList();
     }
 
     public void runFunction(MachineFunction function) {
@@ -153,8 +148,9 @@ public class BuildIntervals implements RegisterMapping {
                 : getFixedRegisterFromInstruction(virtualRegister, i);
 
         // Add (start, end) to interval[i.n] merging adjacent ranges
-        IntervalKey key = new IntervalKey(ni, virtualRegister);
-        Interval interval = intervalMap.computeIfAbsent(key, _ -> new Interval(1, virtualRegister, fixed != null));
+        Interval interval = intervalMap[virtualRegister] == null
+                ? intervalMap[virtualRegister] = new Interval(1, virtualRegister, fixed != null)
+                : intervalMap[virtualRegister];
         interval.addRange(new Range(start, end));
         if (fixed != null) {
             interval.setReg(new MachineOperand.Register(fixed));
@@ -230,11 +226,8 @@ public class BuildIntervals implements RegisterMapping {
      * @return the colored machine operand (could be a physical register or a stack slot)
      */
     public MachineOperand lookupVirtualRegister(Register.Virtual reg) {
-        Register.Virtual rep = virtualRegisterRep(reg);
-        MachineInstruction instruction = virtualRegisterToMachineInstructionMap[rep.registerNumber()];
-        int instructionNumber = numbering.getInstructionNumber(instruction);
-        IntervalKey key = new IntervalKey(instructionNumber, rep.registerNumber());
-        Interval interval = intervalMap.get(key);
+        reg = virtualRegisterRep(reg);
+        Interval interval = intervalMap[reg.registerNumber()];
         return interval.getReg();
     }
 
@@ -269,39 +262,38 @@ public class BuildIntervals implements RegisterMapping {
      *                  guaranteed that the intervals should be joined.
      */
     public void join(Register.Virtual value1, Register.Virtual value2, boolean forceJoin) {
-        MachineInstruction x = virtualRegisterToMachineInstructionMap[value1.registerNumber()];
-        MachineInstruction y = virtualRegisterToMachineInstructionMap[value2.registerNumber()];
-        Integer xNumber = numbering.getInstructionNumber(x.rep());
-        Integer yNumber = numbering.getInstructionNumber(y.rep());
-        Register.Virtual value1Rep = virtualRegisterRep(value1);
-        Register.Virtual value2Rep = virtualRegisterRep(value2);
-        IntervalKey xKey = new IntervalKey(xNumber, value1Rep.registerNumber());
-        IntervalKey yKey = new IntervalKey(yNumber, value2Rep.registerNumber());
-        Interval xInterval = intervalMap.get(xKey);
-        Interval yInterval = intervalMap.get(yKey);
+        value1 = virtualRegisterRep(value1);
+        value2 = virtualRegisterRep(value2);
+        if (value1.registerNumber() == value2.registerNumber()) {
+            return;
+        }
+        Interval xInterval = intervalMap[value1.registerNumber()];
+        Interval yInterval = intervalMap[value2.registerNumber()];
         Set<Range> i = new HashSet<>(xInterval == null ? List.of() : xInterval.getRanges());
         Set<Range> j = new HashSet<>(yInterval == null ? List.of() : yInterval.getRanges());
-        if (xInterval != null && yInterval != null && (forceJoin || (!xInterval.overlaps(yInterval) && compatible(value1, value2)))) {
+        if (xInterval != null && yInterval != null
+                && (forceJoin || (!xInterval.overlaps(yInterval)
+                && compatible(value1, value2)))) {
             i.addAll(j);
             // Special case where the first value has a constraint but the second value doesn't.
             // We want to preserve the register constraint, since it doesn't overlap.
-            if (value1.constraint() instanceof RegisterConstraint.UsePhysical(_) &&
-                    !(value2.constraint() instanceof RegisterConstraint.UsePhysical(_))) {
+            boolean xPinned = xInterval.isFixed() || value1.constraint() instanceof RegisterConstraint.UsePhysical(_);
+            boolean yPinned = yInterval.isFixed() || value2.constraint() instanceof RegisterConstraint.UsePhysical(_);
+            if (xPinned && !yPinned) {
                 xInterval.getRanges().clear();
                 for (Range range : i) {
                     xInterval.addRange(range);
                 }
-                joinMapping[value2Rep.registerNumber()] = replaceWithoutConstraint(value2.constraint(), value1Rep);
-                intervalMap.remove(yKey);
+                joinMapping[value2.registerNumber()] = replaceWithoutConstraint(value2.constraint(), value1);
+                intervalMap[value2.registerNumber()] = null;
             } else {
                 yInterval.getRanges().clear();
                 for (Range range : i) {
                     yInterval.addRange(range);
                 }
-                joinMapping[value1Rep.registerNumber()] = replaceWithoutConstraint(value1.constraint(), value2Rep);
-                intervalMap.remove(xKey);
+                joinMapping[value1.registerNumber()] = replaceWithoutConstraint(value1.constraint(), value2);
+                intervalMap[value1.registerNumber()] = null;
             }
-            x.setJoin(y.rep());
         }
     }
 
@@ -314,28 +306,22 @@ public class BuildIntervals implements RegisterMapping {
     }
 
     public boolean compatible(Register.Virtual value1, Register.Virtual value2) {
+        Interval xInterval = intervalMap[value1.registerNumber()];
+        Interval yInterval = intervalMap[value2.registerNumber()];
+        var physical1 = value1.constraint() instanceof RegisterConstraint.UsePhysical(var physical) ? physical : null;
+        var physical2 = value2.constraint() instanceof RegisterConstraint.UsePhysical(var physical) ? physical : null;
+        // If both are physical, they must be equal to each other. Return early in this case.
+        if (physical1 != null && physical2 != null) {
+            return physical1.equals(physical2);
+        }
         boolean bothAreNotInSpecificRegisters =
                 value1.constraint() instanceof RegisterConstraint.Any() &&
                         value2.constraint() instanceof RegisterConstraint.Any();
-        boolean bothAreInSameSpecificRegister =
-                value1.constraint() instanceof RegisterConstraint.UsePhysical(var physical1) &&
-                        value2.constraint() instanceof RegisterConstraint.UsePhysical(var physical2) &&
-                        physical1.equals(physical2);
         boolean oneIsReuseOperand = value1.constraint() instanceof RegisterConstraint.ReuseOperand(_) ||
                 value2.constraint() instanceof RegisterConstraint.ReuseOperand(_);
-        MachineInstruction x = virtualRegisterToMachineInstructionMap[value1.registerNumber()];
-        MachineInstruction y = virtualRegisterToMachineInstructionMap[value2.registerNumber()];
-        IntervalKey xKey = new IntervalKey(numbering.getInstructionNumber(x), value1.registerNumber());
-        IntervalKey yKey = new IntervalKey(numbering.getInstructionNumber(y), value2.registerNumber());
-        Interval xInterval = intervalMap.get(xKey);
-        Interval yInterval = intervalMap.get(yKey);
-        boolean xSpecificRegisterNoOverlap =
-                value1.constraint() instanceof RegisterConstraint.UsePhysical(var physical) &&
-                        !specificRegisterHasOverlap(physical, yInterval);
-        boolean ySpecificRegisterNoOverlap =
-                value2.constraint() instanceof RegisterConstraint.UsePhysical(var physical) &&
-                        !specificRegisterHasOverlap(physical, xInterval);
-        return bothAreNotInSpecificRegisters || bothAreInSameSpecificRegister || oneIsReuseOperand || xSpecificRegisterNoOverlap || ySpecificRegisterNoOverlap;
+        boolean xSpecificRegisterNoOverlap = physical1 != null && !specificRegisterHasOverlap(physical1, yInterval);
+        boolean ySpecificRegisterNoOverlap = physical2 != null && !specificRegisterHasOverlap(physical2, xInterval);
+        return bothAreNotInSpecificRegisters || oneIsReuseOperand || xSpecificRegisterNoOverlap || ySpecificRegisterNoOverlap;
     }
 
     private boolean specificRegisterHasOverlap(Register.Physical physical, Interval noOverlap) {
@@ -343,8 +329,8 @@ public class BuildIntervals implements RegisterMapping {
             return false;
         }
         MachineOperand operand = new MachineOperand.Register(physical);
-        for (Interval interval : intervalMap.values()) {
-            if (interval.getReg() != null && interval.getReg().equals(operand)) {
+        for (Interval interval : intervalMap) {
+            if (interval != null && interval.getReg() != null && interval.getReg().equals(operand)) {
                 if (noOverlap.overlaps(interval)) {
                     return true;
                 }
