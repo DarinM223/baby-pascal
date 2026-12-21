@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
+  <component name="AgentSessionsTreeProjectOrder"><![CDATA[{}]]></component>
   <component name="AutoImportSettings">
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="b4a611aa-440b-4a2d-be05-a0aea4955c6b" name="Changes" comment="Remove join from MachineInstruction">
+    <list default="true" id="b4a611aa-440b-4a2d-be05-a0aea4955c6b" name="Changes" comment="Prototype pass manager using AI">
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/d_m/pass/Analysis.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/d_m/pass/AnalysisKey.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/d_m/pass/AnalysisManager.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/d_m/pass/Pass.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/d_m/pass/PassManager.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/d_m/pass/PreservedAnalyses.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/examples/fibonacci-x86_64.s" beforeDir="false" afterPath="$PROJECT_DIR$/examples/fibonacci-x86_64.s" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/d_m/regalloc/linear/LinearScan.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/d_m/regalloc/linear/LinearScan.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -18,10 +23,10 @@
     <option name="RECENT_TEMPLATES">
       <list>
         <option value="Enum" />
-        <option value="Record" />
         <option value="JUnit5 Test Class" />
-        <option value="Class" />
         <option value="Interface" />
+        <option value="Record" />
+        <option value="Class" />
       </list>
     </option>
   </component>
@@ -35,61 +40,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0000083498037187" />
-      <entry key="MS500" value="1.1152845969957332" />
-      <entry key="S2" value="2.1455328549894084" />
-      <entry key="S5" value="3.010948210591872" />
-      <entry key="S10" value="3.4499933855883427" />
-      <entry key="S30" value="3.912540615677501" />
-      <entry key="S60" value="6.347672808512893" />
-      <entry key="M2" value="17.163425454689147" />
-      <entry key="M5" value="45.48813302898632" />
-      <entry key="M10" value="69.65271974008114" />
-      <entry key="M15" value="82.43390433166297" />
-      <entry key="M30" value="99.67207937876965" />
-      <entry key="H1" value="110.72284727849548" />
-      <entry key="H2" value="117.04737425669876" />
-      <entry key="H4" value="120.44013789336495" />
-      <entry key="D1" value="123.3946285510913" />
-      <entry key="W1" value="123.91321682063074" />
+      <entry key="MS100" value="1.0004473022598603" />
+      <entry key="MS500" value="1.2854444397731914" />
+      <entry key="S2" value="2.7507050678605083" />
+      <entry key="S5" value="4.689694220170374" />
+      <entry key="S10" value="7.1162968506058695" />
+      <entry key="S30" value="14.804097703004963" />
+      <entry key="S60" value="25.54830862617162" />
+      <entry key="M2" value="45.707822952404115" />
+      <entry key="M5" value="91.62893070303974" />
+      <entry key="M10" value="149.779960813535" />
+      <entry key="M15" value="198.9586593195972" />
+      <entry key="M30" value="305.84217155930736" />
+      <entry key="H1" value="413.5691443797958" />
+      <entry key="H2" value="494.6252625718516" />
+      <entry key="H4" value="545.122123206762" />
+      <entry key="D1" value="593.5389515478703" />
+      <entry key="W1" value="602.488746939468" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="1.8430844473799308E-149" />
-      <entry key="S2" value="8.548508781090486E-38" />
-      <entry key="S5" value="2.235775924991065E-15" />
-      <entry key="S10" value="7.913782701870597E-8" />
-      <entry key="S30" value="0.011344998913212934" />
-      <entry key="S60" value="0.23490137553865414" />
-      <entry key="M2" value="1.0806798779817453" />
-      <entry key="M5" value="2.825961066590319" />
-      <entry key="M10" value="4.367313585566037" />
-      <entry key="M15" value="5.312046082339305" />
-      <entry key="M30" value="6.73767837939793" />
-      <entry key="H1" value="7.73298697523086" />
-      <entry key="H2" value="8.327549384197559" />
-      <entry key="H4" value="8.653333230874708" />
-      <entry key="D1" value="8.940707817459055" />
-      <entry key="W1" value="8.991491733487457" />
+      <entry key="MS100" value="1.729230834874296E-26" />
+      <entry key="MS500" value="7.039966527207396E-6" />
+      <entry key="S2" value="0.05155224231083866" />
+      <entry key="S5" value="0.3309213118171233" />
+      <entry key="S10" value="0.844991075450623" />
+      <entry key="S30" value="3.021912364157884" />
+      <entry key="S60" value="5.891250861714709" />
+      <entry key="M2" value="10.503634564501764" />
+      <entry key="M5" value="18.176106369809272" />
+      <entry key="M10" value="24.788120943639704" />
+      <entry key="M15" value="29.321687707462633" />
+      <entry key="M30" value="37.97966149037679" />
+      <entry key="H1" value="46.09026773227695" />
+      <entry key="H2" value="52.044450543302105" />
+      <entry key="H4" value="55.72428168854751" />
+      <entry key="D1" value="59.24109470004269" />
+      <entry key="W1" value="59.89038071653527" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.46976513737578385" />
-      <entry key="MS500" value="0.9590260345729974" />
-      <entry key="S2" value="2.073411544536449" />
-      <entry key="S5" value="2.972635179182549" />
-      <entry key="S10" value="3.42854187873387" />
-      <entry key="S30" value="3.9147305235056042" />
-      <entry key="S60" value="6.564586729657562" />
-      <entry key="M2" value="18.20471569493593" />
-      <entry key="M5" value="48.26367688336227" />
-      <entry key="M10" value="73.97840610776163" />
-      <entry key="M15" value="87.71204206577457" />
-      <entry key="M30" value="106.38849596122074" />
-      <entry key="H1" value="118.44378587730579" />
-      <entry key="H2" value="125.36848863974512" />
-      <entry key="H4" value="129.0901427501275" />
-      <entry key="D1" value="132.33476548764344" />
-      <entry key="W1" value="132.90462659390246" />
+      <entry key="MS100" value="0.0035238105933156055" />
+      <entry key="MS500" value="0.4253575325805003" />
+      <entry key="S2" value="2.0964715304557697" />
+      <entry key="S5" value="4.423107198402566" />
+      <entry key="S10" value="7.454996682998803" />
+      <entry key="S30" value="17.450575493508538" />
+      <entry key="S60" value="31.122707635612027" />
+      <entry key="M2" value="55.938316527391116" />
+      <entry key="M5" value="109.59593553668557" />
+      <entry key="M10" value="174.40618360662285" />
+      <entry key="M15" value="228.14338098524917" />
+      <entry key="M30" value="343.72476009430136" />
+      <entry key="H1" value="459.5974310926126" />
+      <entry key="H2" value="546.6338141577091" />
+      <entry key="H4" value="600.8269459572281" />
+      <entry key="D1" value="652.7765635584719" />
+      <entry key="W1" value="662.3786238249714" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -106,74 +111,75 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Application.Fibonacci.executor&quot;: &quot;Run&quot;,
-    &quot;Application.FibonacciAARCH64.executor&quot;: &quot;Run&quot;,
-    &quot;Application.FibonacciX86_64.executor&quot;: &quot;Run&quot;,
-    &quot;Application.Funswap.executor&quot;: &quot;Run&quot;,
-    &quot;Application.FunswapAARCH64.executor&quot;: &quot;Run&quot;,
-    &quot;Application.FunswapX86_64.executor&quot;: &quot;Run&quot;,
-    &quot;Application.Gen.executor&quot;: &quot;Run&quot;,
-    &quot;Application.GenAARCH64.executor&quot;: &quot;Run&quot;,
-    &quot;Application.GenX86_64.executor&quot;: &quot;Run&quot;,
-    &quot;Application.Main.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.All tests.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.BlockTest.createBlocks.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.BlockTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.BuilderTest.convertFunction.executor&quot;: &quot;Debug&quot;,
-    &quot;JUnit.CodegenTest.codegenAARCH.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.CodegenTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.DataflowTest.genKill.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.DataflowTest.genKillAndLiveness.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.IntervalTest.addRange.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.LengauerTarjanTest.idom.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.LinearScanTest.scanAARCH64.executor&quot;: &quot;Debug&quot;,
-    &quot;JUnit.LinearScanTest.scanX86.executor&quot;: &quot;Debug&quot;,
-    &quot;JUnit.ListWrapperTest.append.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ListWrapperTest.reversed.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.MachineBasicBlockTest.addBeforeTerminator.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.MachineBasicBlockTest.getPhiUses.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ParserTest.parseBinaryExpression.executor&quot;: &quot;Debug&quot;,
-    &quot;JUnit.ParserTest.parseIfStatement.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ParserTest.parseIfStatementSemicolons.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ParserTest.parseProgram.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ParserTest.parseWhileStatement.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.RangeTest.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.RangeTest.overlaps.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.SSADAGTest.postorder.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.ThreeAddressCodeTest.normalize.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.UniqueRenamerTest.executor&quot;: &quot;Run&quot;,
-    &quot;Maven.baby-pascal [clean,compile,exec:java].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.baby-pascal [clean].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.baby-pascal [org.apache.maven.plugins:maven-clean-plugin:3.2.0:clean].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.baby-pascal [org.apache.maven.plugins:maven-compiler-plugin:3.11.0:compile].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.baby-pascal [org.codehaus.mojo:exec-maven-plugin:3.1.0:java].executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
-    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary&quot;: &quot;JUnit5&quot;,
-    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5&quot;: &quot;&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;remove__rep&quot;,
-    &quot;ignore.preview.features.used&quot;: &quot;true&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/home/d/Documents/mirrored/baby-pascal&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;project.structure.last.edited&quot;: &quot;Project&quot;,
-    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
-    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.lookFeel&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.Fibonacci.executor": "Run",
+    "Application.FibonacciAARCH64.executor": "Run",
+    "Application.FibonacciX86_64.executor": "Run",
+    "Application.Funswap.executor": "Run",
+    "Application.FunswapAARCH64.executor": "Run",
+    "Application.FunswapX86_64.executor": "Run",
+    "Application.Gen.executor": "Run",
+    "Application.GenAARCH64.executor": "Run",
+    "Application.GenX86_64.executor": "Run",
+    "Application.Main.executor": "Run",
+    "JUnit.All tests.executor": "Run",
+    "JUnit.BlockTest.createBlocks.executor": "Run",
+    "JUnit.BlockTest.executor": "Run",
+    "JUnit.BuilderTest.convertFunction.executor": "Debug",
+    "JUnit.CodegenTest.codegenAARCH.executor": "Run",
+    "JUnit.CodegenTest.executor": "Run",
+    "JUnit.DataflowTest.genKill.executor": "Run",
+    "JUnit.DataflowTest.genKillAndLiveness.executor": "Run",
+    "JUnit.IntervalTest.addRange.executor": "Run",
+    "JUnit.LengauerTarjanTest.idom.executor": "Run",
+    "JUnit.LinearScanTest.scanAARCH64.executor": "Debug",
+    "JUnit.LinearScanTest.scanX86.executor": "Debug",
+    "JUnit.ListWrapperTest.append.executor": "Run",
+    "JUnit.ListWrapperTest.reversed.executor": "Run",
+    "JUnit.MachineBasicBlockTest.addBeforeTerminator.executor": "Run",
+    "JUnit.MachineBasicBlockTest.getPhiUses.executor": "Run",
+    "JUnit.ParserTest.parseBinaryExpression.executor": "Debug",
+    "JUnit.ParserTest.parseIfStatement.executor": "Run",
+    "JUnit.ParserTest.parseIfStatementSemicolons.executor": "Run",
+    "JUnit.ParserTest.parseProgram.executor": "Run",
+    "JUnit.ParserTest.parseWhileStatement.executor": "Run",
+    "JUnit.RangeTest.executor": "Run",
+    "JUnit.RangeTest.overlaps.executor": "Run",
+    "JUnit.SSADAGTest.postorder.executor": "Run",
+    "JUnit.ThreeAddressCodeTest.normalize.executor": "Run",
+    "JUnit.UniqueRenamerTest.executor": "Run",
+    "Maven.baby-pascal [clean,compile,exec:java].executor": "Run",
+    "Maven.baby-pascal [clean].executor": "Run",
+    "Maven.baby-pascal [org.apache.maven.plugins:maven-clean-plugin:3.2.0:clean].executor": "Run",
+    "Maven.baby-pascal [org.apache.maven.plugins:maven-compiler-plugin:3.11.0:compile].executor": "Run",
+    "Maven.baby-pascal [org.codehaus.mojo:exec-maven-plugin:3.1.0:java].executor": "Run",
+    "RunOnceActivity.OpenProjectViewOnStart": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary": "JUnit5",
+    "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5": "",
+    "git-widget-placeholder": "master",
+    "ignore.preview.features.used": "true",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "/home/d/Documents/mirrored/baby-pascal",
+    "node.js.detected.package.eslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "project.structure.last.edited": "Project",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.2",
+    "settings.editor.selected.configurable": "preferences.lookFeel",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CreateClassDialog.RecentsKey">
+      <recent name="com.d_m.pass" />
       <recent name="com.d_m.ast" />
       <recent name="com.d_m.gen" />
       <recent name="com.d_m.dag" />
