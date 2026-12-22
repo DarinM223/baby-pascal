@@ -1,18 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
-  <component name="AgentSessionsTreeProjectOrder"><![CDATA[{}]]></component>
+  <component name="AgentSessionsTreeProjectOrder">{}</component>
   <component name="AutoImportSettings">
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="b4a611aa-440b-4a2d-be05-a0aea4955c6b" name="Changes" comment="Prototype pass manager using AI">
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/d_m/pass/Analysis.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/d_m/pass/AnalysisKey.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/d_m/pass/AnalysisManager.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/d_m/pass/Pass.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/d_m/pass/PassManager.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/d_m/pass/PreservedAnalyses.java" afterDir="false" />
+    <list default="true" id="b4a611aa-440b-4a2d-be05-a0aea4955c6b" name="Changes" comment="Rework passes for new pass manager and add dominator analysis">
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/d_m/pass/AsModulePass.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/d_m/pass/DominatorsAnalysis.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/d_m/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/d_m/Main.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/d_m/pass/BooleanFunctionPass.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/d_m/pass/ConstantPropagation.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/d_m/pass/ConstantPropagation.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/d_m/pass/CriticalEdgeSplitting.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/d_m/pass/CriticalEdgeSplitting.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/d_m/pass/DeadCodeElimination.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/d_m/pass/DeadCodeElimination.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/d_m/pass/FunctionPass.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/d_m/pass/GlobalValueNumbering.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/d_m/pass/GlobalValueNumbering.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/d_m/pass/PassManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/d_m/pass/PassManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/com/d_m/ExampleModules.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/d_m/ExampleModules.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/com/d_m/deconstruct/InsertParallelMovesTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/d_m/deconstruct/InsertParallelMovesTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/com/d_m/pass/ConstantPropagationTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/d_m/pass/ConstantPropagationTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/com/d_m/pass/CriticalEdgeSplittingTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/d_m/pass/CriticalEdgeSplittingTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/com/d_m/pass/DeadCodeEliminationTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/d_m/pass/DeadCodeEliminationTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/com/d_m/pass/GlobalValueNumberingTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/d_m/pass/GlobalValueNumberingTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -33,68 +43,68 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="remove_rep" />
+        <entry key="$PROJECT_DIR$" value="master" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0004473022598603" />
-      <entry key="MS500" value="1.2854444397731914" />
-      <entry key="S2" value="2.7507050678605083" />
-      <entry key="S5" value="4.689694220170374" />
-      <entry key="S10" value="7.1162968506058695" />
-      <entry key="S30" value="14.804097703004963" />
-      <entry key="S60" value="25.54830862617162" />
-      <entry key="M2" value="45.707822952404115" />
-      <entry key="M5" value="91.62893070303974" />
-      <entry key="M10" value="149.779960813535" />
-      <entry key="M15" value="198.9586593195972" />
-      <entry key="M30" value="305.84217155930736" />
-      <entry key="H1" value="413.5691443797958" />
-      <entry key="H2" value="494.6252625718516" />
-      <entry key="H4" value="545.122123206762" />
-      <entry key="D1" value="593.5389515478703" />
-      <entry key="W1" value="602.488746939468" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0000583125710825" />
+      <entry key="S5" value="1.0871123106155047" />
+      <entry key="S10" value="2.2810969271239463" />
+      <entry key="S30" value="15.114665370390382" />
+      <entry key="S60" value="32.09130069507753" />
+      <entry key="M2" value="48.774543067448526" />
+      <entry key="M5" value="65.73059620455678" />
+      <entry key="M10" value="85.88603799241994" />
+      <entry key="M15" value="109.76281164323449" />
+      <entry key="M30" value="199.96924680929217" />
+      <entry key="H1" value="374.9114714717169" />
+      <entry key="H2" value="582.2109857755787" />
+      <entry key="H4" value="750.2434598580286" />
+      <entry key="D1" value="942.308143912786" />
+      <entry key="W1" value="981.3046745815208" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.729230834874296E-26" />
-      <entry key="MS500" value="7.039966527207396E-6" />
-      <entry key="S2" value="0.05155224231083866" />
-      <entry key="S5" value="0.3309213118171233" />
-      <entry key="S10" value="0.844991075450623" />
-      <entry key="S30" value="3.021912364157884" />
-      <entry key="S60" value="5.891250861714709" />
-      <entry key="M2" value="10.503634564501764" />
-      <entry key="M5" value="18.176106369809272" />
-      <entry key="M10" value="24.788120943639704" />
-      <entry key="M15" value="29.321687707462633" />
-      <entry key="M30" value="37.97966149037679" />
-      <entry key="H1" value="46.09026773227695" />
-      <entry key="H2" value="52.044450543302105" />
-      <entry key="H4" value="55.72428168854751" />
-      <entry key="D1" value="59.24109470004269" />
-      <entry key="W1" value="59.89038071653527" />
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="1.9687149825409374E-66" />
+      <entry key="S2" value="3.745809714296681E-17" />
+      <entry key="S5" value="2.6879320434222745E-7" />
+      <entry key="S10" value="5.184527021264599E-4" />
+      <entry key="S30" value="0.08033467618162402" />
+      <entry key="S60" value="0.28343485350162606" />
+      <entry key="M2" value="0.5369885745666009" />
+      <entry key="M5" value="1.6679131298812215" />
+      <entry key="M10" value="7.364587341961173" />
+      <entry key="M15" value="14.920598419532144" />
+      <entry key="M30" value="36.56796313683235" />
+      <entry key="H1" value="66.11194529924832" />
+      <entry key="H2" value="94.58226358935582" />
+      <entry key="H4" value="115.41984853680566" />
+      <entry key="D1" value="137.83063407097006" />
+      <entry key="W1" value="142.24586010234017" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.0035238105933156055" />
-      <entry key="MS500" value="0.4253575325805003" />
-      <entry key="S2" value="2.0964715304557697" />
-      <entry key="S5" value="4.423107198402566" />
-      <entry key="S10" value="7.454996682998803" />
-      <entry key="S30" value="17.450575493508538" />
-      <entry key="S60" value="31.122707635612027" />
-      <entry key="M2" value="55.938316527391116" />
-      <entry key="M5" value="109.59593553668557" />
-      <entry key="M10" value="174.40618360662285" />
-      <entry key="M15" value="228.14338098524917" />
-      <entry key="M30" value="343.72476009430136" />
-      <entry key="H1" value="459.5974310926126" />
-      <entry key="H2" value="546.6338141577091" />
-      <entry key="H4" value="600.8269459572281" />
-      <entry key="D1" value="652.7765635584719" />
-      <entry key="W1" value="662.3786238249714" />
+      <entry key="MS100" value="0.668963777393056" />
+      <entry key="MS500" value="0.9227424926537983" />
+      <entry key="S2" value="0.9801549539923832" />
+      <entry key="S5" value="1.077861149922004" />
+      <entry key="S10" value="2.270503082215247" />
+      <entry key="S30" value="15.171178131492285" />
+      <entry key="S60" value="32.34876363672687" />
+      <entry key="M2" value="49.291309606228964" />
+      <entry key="M5" value="67.3820309861915" />
+      <entry key="M10" value="93.2230211863387" />
+      <entry key="M15" value="124.6462102256925" />
+      <entry key="M30" value="236.4849021975953" />
+      <entry key="H1" value="440.9680761092417" />
+      <entry key="H2" value="676.749521682494" />
+      <entry key="H4" value="865.6351843801133" />
+      <entry key="D1" value="1080.1329264508504" />
+      <entry key="W1" value="1123.5496653904484" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -111,72 +121,72 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Application.Fibonacci.executor": "Run",
-    "Application.FibonacciAARCH64.executor": "Run",
-    "Application.FibonacciX86_64.executor": "Run",
-    "Application.Funswap.executor": "Run",
-    "Application.FunswapAARCH64.executor": "Run",
-    "Application.FunswapX86_64.executor": "Run",
-    "Application.Gen.executor": "Run",
-    "Application.GenAARCH64.executor": "Run",
-    "Application.GenX86_64.executor": "Run",
-    "Application.Main.executor": "Run",
-    "JUnit.All tests.executor": "Run",
-    "JUnit.BlockTest.createBlocks.executor": "Run",
-    "JUnit.BlockTest.executor": "Run",
-    "JUnit.BuilderTest.convertFunction.executor": "Debug",
-    "JUnit.CodegenTest.codegenAARCH.executor": "Run",
-    "JUnit.CodegenTest.executor": "Run",
-    "JUnit.DataflowTest.genKill.executor": "Run",
-    "JUnit.DataflowTest.genKillAndLiveness.executor": "Run",
-    "JUnit.IntervalTest.addRange.executor": "Run",
-    "JUnit.LengauerTarjanTest.idom.executor": "Run",
-    "JUnit.LinearScanTest.scanAARCH64.executor": "Debug",
-    "JUnit.LinearScanTest.scanX86.executor": "Debug",
-    "JUnit.ListWrapperTest.append.executor": "Run",
-    "JUnit.ListWrapperTest.reversed.executor": "Run",
-    "JUnit.MachineBasicBlockTest.addBeforeTerminator.executor": "Run",
-    "JUnit.MachineBasicBlockTest.getPhiUses.executor": "Run",
-    "JUnit.ParserTest.parseBinaryExpression.executor": "Debug",
-    "JUnit.ParserTest.parseIfStatement.executor": "Run",
-    "JUnit.ParserTest.parseIfStatementSemicolons.executor": "Run",
-    "JUnit.ParserTest.parseProgram.executor": "Run",
-    "JUnit.ParserTest.parseWhileStatement.executor": "Run",
-    "JUnit.RangeTest.executor": "Run",
-    "JUnit.RangeTest.overlaps.executor": "Run",
-    "JUnit.SSADAGTest.postorder.executor": "Run",
-    "JUnit.ThreeAddressCodeTest.normalize.executor": "Run",
-    "JUnit.UniqueRenamerTest.executor": "Run",
-    "Maven.baby-pascal [clean,compile,exec:java].executor": "Run",
-    "Maven.baby-pascal [clean].executor": "Run",
-    "Maven.baby-pascal [org.apache.maven.plugins:maven-clean-plugin:3.2.0:clean].executor": "Run",
-    "Maven.baby-pascal [org.apache.maven.plugins:maven-compiler-plugin:3.11.0:compile].executor": "Run",
-    "Maven.baby-pascal [org.codehaus.mojo:exec-maven-plugin:3.1.0:java].executor": "Run",
-    "RunOnceActivity.OpenProjectViewOnStart": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary": "JUnit5",
-    "com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5": "",
-    "git-widget-placeholder": "master",
-    "ignore.preview.features.used": "true",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "/home/d/Documents/mirrored/baby-pascal",
-    "node.js.detected.package.eslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "project.structure.last.edited": "Project",
-    "project.structure.proportion": "0.15",
-    "project.structure.side.proportion": "0.2",
-    "settings.editor.selected.configurable": "preferences.lookFeel",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Application.Fibonacci.executor&quot;: &quot;Run&quot;,
+    &quot;Application.FibonacciAARCH64.executor&quot;: &quot;Run&quot;,
+    &quot;Application.FibonacciX86_64.executor&quot;: &quot;Run&quot;,
+    &quot;Application.Funswap.executor&quot;: &quot;Run&quot;,
+    &quot;Application.FunswapAARCH64.executor&quot;: &quot;Run&quot;,
+    &quot;Application.FunswapX86_64.executor&quot;: &quot;Run&quot;,
+    &quot;Application.Gen.executor&quot;: &quot;Run&quot;,
+    &quot;Application.GenAARCH64.executor&quot;: &quot;Run&quot;,
+    &quot;Application.GenX86_64.executor&quot;: &quot;Run&quot;,
+    &quot;Application.Main.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.All tests.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.BlockTest.createBlocks.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.BlockTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.BuilderTest.convertFunction.executor&quot;: &quot;Debug&quot;,
+    &quot;JUnit.CodegenTest.codegenAARCH.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.CodegenTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DataflowTest.genKill.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.DataflowTest.genKillAndLiveness.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.IntervalTest.addRange.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.LengauerTarjanTest.idom.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.LinearScanTest.scanAARCH64.executor&quot;: &quot;Debug&quot;,
+    &quot;JUnit.LinearScanTest.scanX86.executor&quot;: &quot;Debug&quot;,
+    &quot;JUnit.ListWrapperTest.append.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.ListWrapperTest.reversed.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.MachineBasicBlockTest.addBeforeTerminator.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.MachineBasicBlockTest.getPhiUses.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.ParserTest.parseBinaryExpression.executor&quot;: &quot;Debug&quot;,
+    &quot;JUnit.ParserTest.parseIfStatement.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.ParserTest.parseIfStatementSemicolons.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.ParserTest.parseProgram.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.ParserTest.parseWhileStatement.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.RangeTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.RangeTest.overlaps.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.SSADAGTest.postorder.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.ThreeAddressCodeTest.normalize.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.UniqueRenamerTest.executor&quot;: &quot;Run&quot;,
+    &quot;Maven.baby-pascal [clean,compile,exec:java].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.baby-pascal [clean].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.baby-pascal [org.apache.maven.plugins:maven-clean-plugin:3.2.0:clean].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.baby-pascal [org.apache.maven.plugins:maven-compiler-plugin:3.11.0:compile].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.baby-pascal [org.codehaus.mojo:exec-maven-plugin:3.1.0:java].executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary&quot;: &quot;JUnit5&quot;,
+    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5&quot;: &quot;&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;pass__manager&quot;,
+    &quot;ignore.preview.features.used&quot;: &quot;true&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/home/d/Documents/mirrored/baby-pascal&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;Project&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.lookFeel&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CreateClassDialog.RecentsKey">
       <recent name="com.d_m.pass" />
@@ -433,7 +443,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-jdk-30f59d01ecdd-20b81b3600b3-intellij.indexing.shared.core-IU-263.8311.190" />
+        <option value="bundled-jdk-30f59d01ecdd-c43a25bc677f-intellij.indexing.shared.core-IU-263.9005.84" />
+        <option value="bundled-js-predefined-d6986cc7102b-9f26556bf277-JavaScript-IU-263.9005.84" />
       </set>
     </attachedChunks>
   </component>
@@ -854,8 +865,6 @@
     <option featureType="com.intellij.fileTypeFactory" implementationName="*.rule" />
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Fix constant propagation to not delete the exit block of a function" />
-    <MESSAGE value="Match globals as constants and fix interval building for dead virtual register" />
     <MESSAGE value="Adds script that links generated assembly with utility functions" />
     <MESSAGE value="Add funswap program and fix retrieving physical registers from function parameter virtual registers" />
     <MESSAGE value="Fix parsing so that begin/end multiple statements can be used anywhere a statement is expected" />
@@ -879,7 +888,9 @@
     <MESSAGE value="Upgrade to Java 25" />
     <MESSAGE value="Simpler way to replace virtual register operands with the colored physical register or spill slot" />
     <MESSAGE value="Remove join from MachineInstruction" />
-    <option name="LAST_COMMIT_MESSAGE" value="Remove join from MachineInstruction" />
+    <MESSAGE value="Start pass manager types" />
+    <MESSAGE value="Rework passes for new pass manager and add dominator analysis" />
+    <option name="LAST_COMMIT_MESSAGE" value="Rework passes for new pass manager and add dominator analysis" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

@@ -39,17 +39,13 @@ public class Main {
         com.d_m.ssa.Module module = converter.convertProgram(cfg);
 
         // Run optimization passes
-        // TODO: use something like PassManager here instead.
-        FunctionPass<Boolean> deadCode = new DeadCodeElimination();
-        FunctionPass<Boolean> constPropagation = new ConstantPropagation();
-        FunctionPass<Boolean> critEdgeSplit = new CriticalEdgeSplitting();
-        boolean changed1, changed2, changed3;
-        do {
-            changed1 = deadCode.runModule(module);
-            changed2 = critEdgeSplit.runModule(module);
-            changed3 = constPropagation.runModule(module);
-        } while (changed1 || changed2 || changed3);
-        critEdgeSplit.runModule(module);
+        PassManager manager = new PassManager()
+                .addFunctionPass(new DeadCodeElimination())
+                .addFunctionPass(new ConstantPropagation())
+                .addFunctionPass(new CriticalEdgeSplitting())
+                .addFunctionPass(new GlobalValueNumbering());
+        while (manager.run(module)) {
+        }
         compiler.compile(module, writer);
     }
 

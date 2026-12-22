@@ -6,6 +6,7 @@ import com.d_m.code.ThreeAddressCode;
 import com.d_m.construct.ConstructSSA;
 import com.d_m.dom.Examples;
 import com.d_m.pass.CriticalEdgeSplitting;
+import com.d_m.pass.PassManager;
 import com.d_m.ssa.Module;
 import com.d_m.ssa.SsaConverter;
 import com.d_m.util.*;
@@ -29,7 +30,7 @@ public class ExampleModules {
         new ConstructSSA(symbol).convertProgram(cfg);
         SsaConverter converter = new SsaConverter(symbol);
         Module module = converter.convertProgram(cfg);
-        new CriticalEdgeSplitting().runModule(module);
+        new PassManager().addFunctionPass(new CriticalEdgeSplitting()).run(module);
         return module;
     }
 }

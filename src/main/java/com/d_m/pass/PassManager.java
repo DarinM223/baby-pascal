@@ -3,14 +3,31 @@ package com.d_m.pass;
 import com.d_m.ssa.Function;
 import com.d_m.ssa.Module;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class PassManager {
-    private List<Pass<Module>> modulePasses;
-    private List<Pass<Function>> functionPasses;
-    private Map<Module, AnalysisManager<Module>> moduleAnalyses;
-    private Map<Function, AnalysisManager<Function>> functionAnalyses;
+    private final List<Pass<Module>> modulePasses;
+    private final List<Pass<Function>> functionPasses;
+    private final Map<Module, AnalysisManager<Module>> moduleAnalyses;
+    private final Map<Function, AnalysisManager<Function>> functionAnalyses;
+
+    public PassManager() {
+        modulePasses = new ArrayList<>();
+        functionPasses = new ArrayList<>();
+        moduleAnalyses = new HashMap<>();
+        functionAnalyses = new HashMap<>();
+    }
+
+    public AnalysisManager<Module> lookupAnalyses(Module module) {
+        return moduleAnalyses.get(module);
+    }
+
+    public AnalysisManager<Function> lookupAnalyses(Function function) {
+        return functionAnalyses.get(function);
+    }
 
     public PassManager addModulePass(Pass<Module> pass) {
         modulePasses.add(pass);
@@ -48,14 +65,14 @@ public class PassManager {
     }
 
     public void invalidate(Module module, PreservedAnalyses preserved) {
-        AnalysisManager<Module> manager = moduleAnalyses.get(module);
+        AnalysisManager<Module> manager = lookupAnalyses(module);
         if (manager != null) {
             manager.invalidate(preserved);
         }
     }
 
     public void invalidate(Function function, PreservedAnalyses preserved) {
-        AnalysisManager<Function> manager = functionAnalyses.get(function);
+        AnalysisManager<Function> manager = lookupAnalyses(function);
         if (manager != null) {
             manager.invalidate(preserved);
         }

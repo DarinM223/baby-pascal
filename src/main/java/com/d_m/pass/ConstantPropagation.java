@@ -6,7 +6,7 @@ import com.google.common.collect.Iterables;
 
 import java.util.*;
 
-public class ConstantPropagation extends BooleanFunctionPass {
+public class ConstantPropagation extends AsModulePass {
     private final Map<Value, Lattice> variableMapping;
     private final Set<Block> executableBlocks;
 
@@ -20,8 +20,16 @@ public class ConstantPropagation extends BooleanFunctionPass {
         this.blockWorklist = new ArrayList<>();
     }
 
+    private void clearState() {
+        variableMapping.clear();
+        executableBlocks.clear();
+        instructionWorklist.clear();
+        blockWorklist.clear();
+    }
+
     @Override
-    public Boolean runFunction(Function function) {
+    public Pair<Boolean, PreservedAnalyses> run(Function function, AnalysisManager<Function> manager) {
+        clearState();
         if (!function.getBlocks().isEmpty()) {
             markExecutable(function.getBlocks().getFirst());
         }
@@ -60,7 +68,7 @@ public class ConstantPropagation extends BooleanFunctionPass {
         for (Block block : blocksToRemove) {
             function.getBlocks().remove(block);
         }
-        return changes;
+        return new Pair<>(changes, changes ? PreservedAnalyses.none() : PreservedAnalyses.all());
     }
 
     // Have to make sure that the predecessors and successors

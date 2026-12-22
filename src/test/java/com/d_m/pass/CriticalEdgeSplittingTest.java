@@ -158,7 +158,7 @@ class CriticalEdgeSplittingTest {
                 """;
         assertEquals(expected, writer.toString());
 
-        boolean changed = new CriticalEdgeSplitting().runFunction(example);
+        boolean changed = new PassManager().addFunctionPass(new CriticalEdgeSplitting()).run(example);
         assertTrue(changed);
 
         writer = new StringWriter();
@@ -219,7 +219,7 @@ class CriticalEdgeSplittingTest {
                 """;
         assertEquals(expected, writer.toString());
 
-        boolean changed = new CriticalEdgeSplitting().runFunction(example);
+        boolean changed = new PassManager().addFunctionPass(new CriticalEdgeSplitting()).run(example);
         assertTrue(changed);
 
         writer = new StringWriter();

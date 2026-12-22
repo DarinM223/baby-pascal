@@ -60,8 +60,7 @@ class DeadCodeEliminationTest {
         SsaConverter converter = new SsaConverter(symbol);
         Module module = converter.convertProgram(cfg);
 
-        FunctionPass<Boolean> deadcode = new DeadCodeElimination();
-        boolean changed = deadcode.runModule(module);
+        boolean changed = new PassManager().addFunctionPass(new DeadCodeElimination()).run(module);
         assertTrue(changed);
 
         StringWriter writer = new StringWriter();
