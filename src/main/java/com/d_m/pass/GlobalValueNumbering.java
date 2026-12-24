@@ -12,9 +12,9 @@ import com.google.common.collect.Multimap;
 
 import java.util.*;
 
-public class GlobalValueNumbering extends BooleanFunctionPass {
+public class GlobalValueNumbering extends AsModulePass {
     public static final int RECURSION_LIMIT = 100;
-    private final LengauerTarjan<Block> dominators;
+    private LengauerTarjan<Block> dominators;
     private final Map<Value, Integer> valueNumbering;
     private final Map<Expression, Integer> expressionNumbering;
 
@@ -30,8 +30,7 @@ public class GlobalValueNumbering extends BooleanFunctionPass {
     private final Set<PhiNode> phisToRemove;
     private final Set<Instruction> instructionsToRemove;
 
-    public GlobalValueNumbering(LengauerTarjan<Block> dominators) {
-        this.dominators = dominators;
+    public GlobalValueNumbering() {
         valueNumbering = new HashMap<>();
         expressionNumbering = new HashMap<>();
         expressions = new HashMap<>();
@@ -42,15 +41,34 @@ public class GlobalValueNumbering extends BooleanFunctionPass {
         instructionsToRemove = new HashSet<>();
     }
 
+    private void clearState() {
+        valueNumbering.clear();
+        expressionNumbering.clear();
+        expressions.clear();
+        numberingPhi.clear();
+        leaderTable.clear();
+        nextValueNumber = 1;
+        phisToRemove.clear();
+        instructionsToRemove.clear();
+    }
+
     @Override
-    public Boolean runFunction(Function function) {
+    public Pair<Boolean, PreservedAnalyses> run(Function function, AnalysisManager<Function> manager) {
+        dominators = manager.getResult(DominatorsAnalysis.INSTANCE);
+        if (dominators == null) {
+            return new Pair<>(false, PreservedAnalyses.all());
+        }
+        clearState();
+
         boolean changed = false;
         boolean shouldContinue = true;
         while (shouldContinue) {
             shouldContinue = iterateFunction(function);
             changed |= shouldContinue;
         }
-        return changed;
+        // Global value numbering doesn't modify blocks so it preserves the dominators analysis.
+        PreservedAnalyses preserved = changed ? PreservedAnalyses.none() : PreservedAnalyses.all();
+        return new Pair<>(changed, preserved.add(DominatorsAnalysis.KEY));
     }
 
     public boolean iterateFunction(Function function) {

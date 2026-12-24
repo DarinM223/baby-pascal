@@ -4,14 +4,15 @@ import com.d_m.ssa.Function;
 import com.d_m.ssa.Instruction;
 import com.d_m.ssa.Use;
 import com.d_m.ssa.Value;
+import com.d_m.util.Pair;
 import com.google.common.collect.Iterables;
 
 import java.util.HashSet;
 import java.util.Set;
 
-public class DeadCodeElimination extends BooleanFunctionPass {
+public class DeadCodeElimination extends AsModulePass {
     @Override
-    public Boolean runFunction(Function function) {
+    public Pair<Boolean, PreservedAnalyses> run(Function function, AnalysisManager<Function> manager) {
         Set<Instruction> worklist = new HashSet<>();
         boolean changed = false;
         for (var it = function.instructions(); it.hasNext(); ) {
@@ -26,7 +27,9 @@ public class DeadCodeElimination extends BooleanFunctionPass {
             it.remove();
             changed |= runInstruction(worklist, instruction);
         }
-        return changed;
+        // Dead code elimination doesn't modify the control flow graph, so it preserves the dominator analysis.
+        PreservedAnalyses preserved = changed ? PreservedAnalyses.none() : PreservedAnalyses.all();
+        return new Pair<>(changed, preserved.add(DominatorsAnalysis.KEY));
     }
 
     public boolean runInstruction(Set<Instruction> worklist, Instruction instruction) {

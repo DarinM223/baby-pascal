@@ -2,7 +2,6 @@ package com.d_m.pass;
 
 import com.d_m.ast.IntegerType;
 import com.d_m.code.Operator;
-import com.d_m.dom.LengauerTarjan;
 import com.d_m.ssa.*;
 import org.junit.jupiter.api.Test;
 
@@ -92,9 +91,7 @@ class GlobalValueNumberingTest {
     @Test
     void runFunction() throws IOException {
         Function example = figure_5();
-        LengauerTarjan<Block> dominators = new LengauerTarjan<>(example.getBlocks(), example.getBlocks().getFirst());
-        GlobalValueNumbering valueNumbering = new GlobalValueNumbering(dominators);
-        boolean changed = valueNumbering.runFunction(example);
+        boolean changed = new PassManager().addFunctionPass(new GlobalValueNumbering()).run(example);
         assertTrue(changed);
 
         StringWriter writer = new StringWriter();
@@ -127,9 +124,7 @@ class GlobalValueNumberingTest {
     @Test
     void testSimplification() throws IOException {
         Function example = simplificationExample();
-        LengauerTarjan<Block> dominators = new LengauerTarjan<>(example.getBlocks(), example.getBlocks().getFirst());
-        GlobalValueNumbering valueNumbering = new GlobalValueNumbering(dominators);
-        boolean changed = valueNumbering.runFunction(example);
+        boolean changed = new PassManager().addFunctionPass(new GlobalValueNumbering()).run(example);
         assertTrue(changed);
         StringWriter writer = new StringWriter();
         PrettyPrinter printer = new PrettyPrinter(writer);

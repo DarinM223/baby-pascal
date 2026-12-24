@@ -49,8 +49,7 @@ class ConstantPropagationTest {
         SsaConverter converter = new SsaConverter(symbol);
         Module module = converter.convertProgram(cfg);
 
-        FunctionPass<Boolean> constPropagation = new ConstantPropagation();
-        boolean changed = constPropagation.runModule(module);
+        boolean changed = new PassManager().addFunctionPass(new ConstantPropagation()).run(module);
         assertTrue(changed);
 
         StringWriter writer = new StringWriter();

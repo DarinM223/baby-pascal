@@ -8,6 +8,7 @@ import com.d_m.dom.Examples;
 import com.d_m.gen.GeneratedAutomata;
 import com.d_m.gen.rules.DefaultAutomata;
 import com.d_m.pass.CriticalEdgeSplitting;
+import com.d_m.pass.PassManager;
 import com.d_m.select.Codegen;
 import com.d_m.select.instr.MachineFunction;
 import com.d_m.select.instr.MachinePrettyPrinter;
@@ -58,8 +59,8 @@ class InsertParallelMovesTest {
         return module;
     }
 
-    private void initModule(Module module) throws ShortCircuitException {
-        new CriticalEdgeSplitting().runModule(module);
+    private void initModule(Module module) {
+        new PassManager().addFunctionPass(new CriticalEdgeSplitting()).run(module);
         GeneratedAutomata automata;
         try {
             automata = (GeneratedAutomata) Class.forName("com.d_m.gen.rules.X86_64").getDeclaredConstructor().newInstance();

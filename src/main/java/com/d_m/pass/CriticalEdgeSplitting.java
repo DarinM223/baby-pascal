@@ -4,13 +4,14 @@ import com.d_m.code.Operator;
 import com.d_m.ssa.Block;
 import com.d_m.ssa.Function;
 import com.d_m.ssa.Instruction;
+import com.d_m.util.Pair;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class CriticalEdgeSplitting extends BooleanFunctionPass {
+public class CriticalEdgeSplitting extends AsModulePass {
     @Override
-    public Boolean runFunction(Function function) {
+    public Pair<Boolean, PreservedAnalyses> run(Function function, AnalysisManager<Function> manager) {
         boolean changed = false;
         for (int j = 0; j < function.getBlocks().size(); j++) {
             Block block = function.getBlocks().get(j);
@@ -37,6 +38,6 @@ public class CriticalEdgeSplitting extends BooleanFunctionPass {
                 }
             }
         }
-        return changed;
+        return new Pair<>(changed, changed ? PreservedAnalyses.none() : PreservedAnalyses.all());
     }
 }
